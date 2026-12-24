@@ -75,11 +75,8 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-        <div class="sm:col-span-6">
+        <div class="sm:col-span-9">
           <input type="text" id="search_query" placeholder="พิมพ์ชื่อ-สกุล, HN หรือ เลขบัตรประชาชน..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
-        </div>
-        <div class="sm:col-span-3">
-          <input type="password" id="staff_pin" inputmode="numeric" maxlength="10" placeholder="รหัส PIN เจ้าหน้าที่" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
         </div>
         <div class="sm:col-span-3">
           <button type="button" id="searchBtn" onclick="performSearch()" class="w-full h-full py-2.5 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-bold text-sm sm:text-base shadow-sm transition disabled:bg-slate-400">
@@ -728,11 +725,50 @@
   <!-- แถบแจ้งเตือนด้านล่าง (Toast) -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl z-50 hidden text-sm sm:text-base font-medium text-center max-w-[90vw]"></div>
 
+  <!-- หน้าต่างถามรหัส PIN เจ้าหน้าที่ครั้งแรกเมื่อเปิดหน้าเว็บ -->
+  <div id="pinLockModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl p-6 sm:p-7 max-w-sm w-full shadow-2xl text-center border border-slate-200">
+      <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center mx-auto mb-3 text-xl font-bold border border-brand-100">
+        PIN
+      </div>
+      <h3 class="text-xl font-bold text-slate-900">ยืนยันตัวตนเจ้าหน้าที่</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-5">กรุณากรอกรหัส PIN เพื่อเข้าใช้งานระบบคัดกรองผู้สูงอายุ</p>
+      <input type="password" id="pinLockInput" inputmode="numeric" maxlength="10" placeholder="กรอกรหัส PIN" class="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-xl tracking-[0.4em] font-bold focus:outline-none focus:ring-2 focus:ring-brand-600 mb-2">
+      <div id="pinLockError" class="text-xs sm:text-sm text-rose-600 font-semibold min-h-[1.25rem] mb-3"></div>
+      <button type="button" onclick="verifyInitialPin()" class="w-full py-3 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-bold text-base shadow-sm transition">
+        เข้าสู่ระบบ
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
-    // 1. ตั้งค่า URL ของ Google Apps Script Web App
+    // 1. ตั้งค่า URL ของ Google Apps Script Web App และรหัส PIN เจ้าหน้าที่
     // =========================================================================
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxxdO8g8y1JS9l8BOsEIWUOr2iOA4OpqwRUDnAYzvt2QercXkq1AsOAdhPxHUXGGXkW/exec';
+    const REQUIRED_PIN = '0000';
+    let activeStaffPin = '';
+
+    /** ตรวจสอบรหัส PIN ที่กรอกตอนเปิดหน้าเว็บครั้งแรก */
+    function verifyInitialPin() {
+      const inputEl = document.getElementById('pinLockInput');
+      const errEl = document.getElementById('pinLockError');
+      const entered = inputEl.value.trim();
+
+      if (entered === REQUIRED_PIN) {
+        activeStaffPin = entered;
+        try { sessionStorage.setItem('elderly_staff_pin', entered); } catch (_) {}
+        errEl.textContent = '';
+        const modal = document.getElementById('pinLockModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        showToast('เข้าสู่ระบบสำเร็จ');
+      } else {
+        errEl.textContent = 'รหัส PIN ไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+        inputEl.value = '';
+        inputEl.focus();
+      }
+    }
 
     // =========================================================================
     // 2. ข้อมูลแบบประเมิน Barthel ADL ครบ 10 ข้อ ตามมาตรฐานกรมอนามัย (เต็ม 20 คะแนน)
@@ -1393,15 +1429,10 @@
     // =========================================================================
     async function performSearch() {
       const query = val('search_query');
-      const pin = val('staff_pin');
+      const pin = activeStaffPin;
       if (!query) {
         showMessageModal('กรุณากรอกคำค้นหา', 'พิมพ์ชื่อ-สกุล, HN หรือเลขบัตรประชาชนอย่างน้อย 2 ตัวอักษรครับ');
         return;
-      }
-
-      // จำรหัส PIN ไว้ในแท็บนี้เพื่อให้ค้นหาครั้งต่อไปสะดวกขึ้น
-      if (pin) {
-        try { sessionStorage.setItem('elderly_staff_pin', pin); } catch (_) {}
       }
 
       const btn = document.getElementById('searchBtn');
@@ -1795,7 +1826,7 @@
         action: 'save',
         mode: isUpdate ? 'update' : 'create',
         record_id: currentRecordId || '',
-        pin: val('staff_pin'),
+        pin: activeStaffPin,
         screen_date: val('screen_date'),
         screener: val('screener'),
         hn: val('hn'),
@@ -1902,11 +1933,25 @@
       renderADL();
       document.getElementById('screen_date').value = new Date().toISOString().split('T')[0];
 
-      // โหลด PIN ที่เคยกรอกไว้ในเซสชันนี้
-      try {
-        const savedPin = sessionStorage.getItem('elderly_staff_pin');
-        if (savedPin) document.getElementById('staff_pin').value = savedPin;
-      } catch (_) {}
+      // ตรวจสอบรหัส PIN ครั้งแรกเมื่อเปิดหน้าเว็บ (จำไว้ตลอดแท็บนี้)
+      let savedPin = '';
+      try { savedPin = sessionStorage.getItem('elderly_staff_pin') || ''; } catch (_) {}
+      if (savedPin === REQUIRED_PIN) {
+        activeStaffPin = savedPin;
+      } else {
+        const pinModal = document.getElementById('pinLockModal');
+        pinModal.classList.remove('hidden');
+        pinModal.classList.add('flex');
+        setTimeout(() => document.getElementById('pinLockInput').focus(), 100);
+      }
+
+      // กด Enter ในช่องกรอก PIN เพื่อเข้าสู่ระบบได้ทันที
+      document.getElementById('pinLockInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyInitialPin();
+        }
+      });
 
       // กด Enter ในช่องค้นหาเพื่อเริ่มค้นหาได้ทันที
       document.getElementById('search_query').addEventListener('keydown', (e) => {

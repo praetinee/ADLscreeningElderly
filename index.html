@@ -4,1426 +4,1711 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป</title>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <!-- โหลดแบบอักษร Chakra Petch จาก Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- โหลด Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Chakra Petch"', 'sans-serif'],
+            mono: ['"Chakra Petch"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --primary: #0f766e;
-      --primary-light: #f0fdfa;
-      --border: #cbd5e1;
-      --bg: #f1f5f9;
-      --text: #1e293b;
-      --muted: #64748b;
-      --ok-bg: #dcfce7;
-      --ok-text: #166534;
-      --warn-bg: #fef3c7;
-      --warn-text: #92400e;
-      --danger-bg: #fee2e2;
-      --danger-text: #991b1b;
+    /* กำหนดให้ทุกองค์ประกอบในหน้าใช้ฟอนต์ Chakra Petch ทั้งหมด */
+    html, body, input, select, textarea, button {
+      font-family: 'Chakra Petch', sans-serif !important;
     }
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Sarabun', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 12px;
-      line-height: 1.5;
+    /* ป้องกันหน้าจอเลื่อนขณะใช้นิ้ววาดบน Canvas */
+    #clockCanvas {
+      touch-action: none;
     }
-    .container {
-      max-width: 820px;
-      margin: 0 auto 40px;
-    }
-    header {
-      background: var(--primary);
-      color: #fff;
-      padding: 20px;
-      border-radius: 12px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-    header h1 { margin: 0 0 4px; font-size: 1.45rem; }
-    header p { margin: 0; opacity: 0.9; font-size: 0.95rem; }
-    .card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    }
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.15rem;
-      color: var(--primary);
-      border-bottom: 2px solid var(--primary-light);
-      padding-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-    }
-    .field { margin-bottom: 12px; }
-    .field label.title {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 5px;
-      font-size: 0.96rem;
-    }
-    input[type="text"], input[type="number"], input[type="date"], input[type="tel"], select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 1rem;
-      background: #fff;
-    }
-    input[readonly] { background: #f8fafc; font-weight: 700; color: var(--primary); }
-    .opt-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 16px;
-      margin-top: 4px;
-    }
-    .opt-col {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-top: 4px;
-    }
-    .opt-group label, .opt-col label {
-      display: inline-flex;
-      align-items: flex-start;
-      gap: 7px;
-      cursor: pointer;
-      font-size: 0.96rem;
-    }
+    /* ตกแต่ง Radio และ Checkbox ให้กดง่ายบนหน้าจอสัมผัส */
     input[type="radio"], input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      margin-top: 3px;
-      accent-color: var(--primary);
+      width: 1.2rem;
+      height: 1.2rem;
+      accent-color: #0f766e;
+      cursor: pointer;
       flex-shrink: 0;
     }
-    .sub-box {
-      background: #f8fafc;
-      border-left: 3px solid var(--primary);
-      padding: 12px;
-      border-radius: 0 8px 8px 0;
-      margin-top: 10px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .badge-ok { background: var(--ok-bg); color: var(--ok-text); }
-    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
-    .badge-danger { background: var(--danger-bg); color: var(--danger-text); }
-    .badge-neutral { background: #e2e8f0; color: #475569; }
-    .hidden { display: none !important; }
-    .note { font-size: 0.88rem; color: var(--muted); margin-top: 4px; }
-    .bp-pair { display: flex; align-items: center; gap: 6px; }
-    .bp-pair input { text-align: center; }
-    .q-row {
-      padding: 10px 0;
-      border-bottom: 1px dashed #e2e8f0;
-    }
-    .q-row:last-child { border-bottom: none; }
-    .inline-input {
-      width: 90px !important;
-      display: inline-block;
-      padding: 4px 8px !important;
-      margin: 0 4px;
-    }
-    .amsler-wrap {
-      text-align: center;
-      background: #f8fafc;
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-    }
-    .amsler-svg {
-      width: 220px;
-      height: 220px;
-      max-width: 100%;
-      background: #fff;
-      border: 2px solid #000;
-    }
-    .clock-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: #f8fafc;
-      padding: 12px;
-      border-radius: 10px;
-      margin: 10px 0;
-    }
-    #clockCanvas {
-      background: #fff;
-      border: 2px solid #94a3b8;
-      border-radius: 10px;
-      touch-action: none;
-      cursor: crosshair;
-      max-width: 100%;
-    }
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 14px; font-size: 1.1rem; }
-    .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-sm { padding: 6px 12px; font-size: 0.88rem; }
-    .summary-list { margin: 8px 0 0; padding-left: 20px; }
-    .summary-list li { margin-bottom: 4px; }
-    .modal {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.8);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 999;
-      padding: 16px;
-    }
-    .modal-box {
-      background: #fff;
-      padding: 20px;
-      border-radius: 12px;
-      text-align: center;
-      max-width: 95vw;
-    }
-    .modal-box svg {
-      width: min(75vw, 360px);
-      height: min(75vw, 360px);
-    }
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 10px;
-      z-index: 1000;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-      text-align: center;
-    }
-    .req { color: #dc2626; }
   </style>
 </head>
-<body>
-<div class="container">
-  <header>
-    <h1>แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป</h1>
-    <p>ระบบบันทึกผลออนไลน์และแปลผลส่งต่ออัตโนมัติ</p>
-  </header>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen py-4 px-3 sm:px-6">
 
-  <form id="screeningForm">
-    <!-- ข้อมูลทั่วไป -->
-    <div class="card">
-      <h2>ข้อมูลทั่วไปและข้อมูลทางสังคม</h2>
-      <div class="grid">
-        <div class="field">
-          <label class="title">วันที่คัดกรอง <span class="req">*</span></label>
-          <input type="date" id="screen_date" required>
-        </div>
-        <div class="field">
-          <label class="title">ผู้คัดกรอง <span class="req">*</span></label>
-          <input type="text" id="screener" placeholder="ชื่อผู้คัดกรอง" required>
-        </div>
+  <div class="max-w-3xl mx-auto pb-12">
+    <!-- ส่วนหัวหน้าเว็บ -->
+    <header class="bg-gradient-to-br from-brand-700 to-teal-900 text-white rounded-2xl p-6 mb-5 shadow-md text-center">
+      <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs sm:text-sm font-medium mb-2">
+        <span>ระบบคัดกรองสุขภาพออนไลน์</span>
       </div>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-wide">แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป</h1>
+      <p class="text-teal-100 text-sm sm:text-base mt-1">คำนวณ แปลผล และบันทึกข้อมูลลง Google Sheets อัตโนมัติ</p>
+    </header>
 
-      <div class="grid">
-        <div class="field">
-          <label class="title">ชื่อ-สกุล <span class="req">*</span></label>
-          <input type="text" id="fullname" placeholder="คำนำหน้า ชื่อ นามสกุล" required>
-        </div>
-        <div class="field">
-          <label class="title">เพศ <span class="req">*</span></label>
-          <div class="opt-group" style="margin-top:8px;">
-            <label><input type="radio" name="gender" value="ชาย" required> ชาย</label>
-            <label><input type="radio" name="gender" value="หญิง" required> หญิง</label>
+    <!-- ฟอร์มหลัก -->
+    <form id="screeningForm" class="space-y-4">
+
+      <!-- ส่วนข้อมูลทั่วไปและข้อมูลทางสังคม -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>ข้อมูลทั่วไปและข้อมูลทางสังคม</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label for="screen_date" class="block text-sm font-semibold text-slate-700 mb-1.5">วันที่คัดกรอง <span class="text-rose-600">*</span></label>
+            <input type="date" id="screen_date" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
+          <div>
+            <label for="screener" class="block text-sm font-semibold text-slate-700 mb-1.5">ผู้คัดกรอง <span class="text-rose-600">*</span></label>
+            <input type="text" id="screener" placeholder="ระบุชื่อผู้คัดกรอง" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
           </div>
         </div>
-        <div class="field">
-          <label class="title">อายุ (ปี) <span class="req">*</span></label>
-          <input type="number" id="age" min="60" max="120" placeholder="60+" required>
-        </div>
-      </div>
 
-      <div class="grid">
-        <div class="field">
-          <label class="title">เลขบัตรประชาชน (13 หลัก)</label>
-          <input type="tel" id="cid" maxlength="13" pattern="[0-9]{13}" placeholder="ตัวเลข 13 หลัก">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div class="sm:col-span-1">
+            <label for="fullname" class="block text-sm font-semibold text-slate-700 mb-1.5">ชื่อ-สกุล <span class="text-rose-600">*</span></label>
+            <input type="text" id="fullname" placeholder="คำนำหน้า ชื่อ นามสกุล" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
+          <div>
+            <span class="block text-sm font-semibold text-slate-700 mb-1.5">เพศ <span class="text-rose-600">*</span></span>
+            <div class="flex items-center gap-5 pt-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-base">
+                <input type="radio" name="gender" value="ชาย" required> <span>ชาย</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-base">
+                <input type="radio" name="gender" value="หญิง" required> <span>หญิง</span>
+              </label>
+            </div>
+          </div>
+          <div>
+            <label for="age" class="block text-sm font-semibold text-slate-700 mb-1.5">อายุ (ปี) <span class="text-rose-600">*</span></label>
+            <input type="number" id="age" min="60" max="120" placeholder="60 ขึ้นไป" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
         </div>
-        <div class="field">
-          <label class="title">โทรศัพท์</label>
-          <input type="tel" id="phone" placeholder="08x-xxx-xxxx">
-        </div>
-      </div>
 
-      <div class="grid">
-        <div class="field">
-          <label class="title">บ้านเลขที่</label>
-          <input type="text" id="house_no">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label for="cid" class="block text-sm font-semibold text-slate-700 mb-1.5">เลขบัตรประชาชน (13 หลัก)</label>
+            <input type="tel" id="cid" maxlength="13" pattern="[0-9]{13}" placeholder="ตัวเลข 13 หลัก" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
+          <div>
+            <label for="phone" class="block text-sm font-semibold text-slate-700 mb-1.5">โทรศัพท์</label>
+            <input type="tel" id="phone" placeholder="08x-xxx-xxxx" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
         </div>
-        <div class="field">
-          <label class="title">หมู่</label>
-          <input type="text" id="moo">
-        </div>
-        <div class="field">
-          <label class="title">ตำบล</label>
-          <input type="text" id="tambon">
-        </div>
-      </div>
 
-      <div class="grid">
-        <div class="field">
-          <label class="title">น้ำหนัก (กก.)</label>
-          <input type="number" id="weight" step="0.1" min="20" max="200">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div>
+            <label for="house_no" class="block text-sm font-semibold text-slate-700 mb-1.5">บ้านเลขที่</label>
+            <input type="text" id="house_no" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
+          <div>
+            <label for="moo" class="block text-sm font-semibold text-slate-700 mb-1.5">หมู่</label>
+            <input type="text" id="moo" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
+          <div>
+            <label for="tambon" class="block text-sm font-semibold text-slate-700 mb-1.5">ตำบล</label>
+            <input type="text" id="tambon" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600">
+          </div>
         </div>
-        <div class="field">
-          <label class="title">ส่วนสูง (ซม.)</label>
-          <input type="number" id="height" step="0.1" min="100" max="220">
-        </div>
-        <div class="field">
-          <label class="title">รอบพุง (ซม.)</label>
-          <input type="number" id="waist" step="0.1">
-        </div>
-        <div class="field">
-          <label class="title">BMI (คำนวณอัตโนมัติ)</label>
-          <input type="text" id="bmi" readonly placeholder="-">
-        </div>
-      </div>
 
-      <hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0;">
-      <div class="field">
-        <label class="title">1. การอยู่อาศัย หรือผู้ดูแลเมื่อเจ็บป่วย</label>
-        <div class="opt-col">
-          <label><input type="radio" name="social_living" value="ไม่ได้อยู่คนเดียว หรือมีคนดูแลเมื่อเจ็บป่วย"> ไม่ได้อยู่คนเดียว หรือมีคนดูแลเมื่อเจ็บป่วย</label>
-          <label><input type="radio" name="social_living" value="อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย"> อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย</label>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+          <div>
+            <label for="weight" class="block text-sm font-semibold text-slate-700 mb-1.5">น้ำหนัก (กก.)</label>
+            <input type="number" id="weight" step="0.1" min="20" max="200" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+          </div>
+          <div>
+            <label for="height" class="block text-sm font-semibold text-slate-700 mb-1.5">ส่วนสูง (ซม.)</label>
+            <input type="number" id="height" step="0.1" min="100" max="220" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+          </div>
+          <div>
+            <label for="waist" class="block text-sm font-semibold text-slate-700 mb-1.5">รอบพุง (ซม.)</label>
+            <input type="number" id="waist" step="0.1" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+          </div>
+          <div>
+            <label for="bmi" class="block text-sm font-semibold text-slate-700 mb-1.5">BMI (อัตโนมัติ)</label>
+            <input type="text" id="bmi" readonly placeholder="-" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-base font-bold text-brand-700 text-center">
+          </div>
         </div>
-      </div>
-      <div class="field">
-        <label class="title">2. ลักษณะที่อยู่อาศัย</label>
-        <div class="opt-col">
-          <label><input type="radio" name="social_housing" value="มั่นคงแข็งแรง หรือไม่มั่นคงแต่ไม่มีผลต่อความปลอดภัยในชีวิตและสุขภาพ"> มั่นคงแข็งแรง หรือไม่มั่นคงแต่ไม่มีผลต่อความปลอดภัยในชีวิตและสุขภาพ</label>
-          <label><input type="radio" name="social_housing" value="ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ"> ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ</label>
-        </div>
-      </div>
-      <div class="field">
-        <label class="title">3. ความเพียงพอของรายได้ในการดำเนินชีวิตประจำวัน</label>
-        <div class="opt-group">
-          <label><input type="radio" name="social_income" value="เพียงพอ"> เพียงพอ</label>
-          <label><input type="radio" name="social_income" value="ไม่เพียงพอ"> ไม่เพียงพอ</label>
-        </div>
-      </div>
-    </div>
 
-    <!-- 1. โรคเบาหวาน -->
-    <div class="card">
-      <h2>1. โรคเบาหวาน <span id="badge_dm" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="field">
-        <div class="opt-col">
-          <label><input type="radio" name="dm_fasting_type" value="งดอาหารก่อนตรวจ 8 ชั่วโมงขึ้นไป"> งดอาหารก่อนตรวจ 8 ชั่วโมงขึ้นไป</label>
-          <label>
-            <input type="radio" name="dm_fasting_type" value="หลังรับประทานอาหาร">
-            หลังรับประทานอาหาร <input type="number" id="dm_hours" class="inline-input" min="0" step="0.5" placeholder="ชม."> ชม.
+        <hr class="border-slate-200 my-5">
+
+        <div class="space-y-4">
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-2">1. การอยู่อาศัย หรือผู้ดูแลเมื่อเจ็บป่วย</span>
+            <div class="flex flex-col gap-2">
+              <label class="inline-flex items-start gap-2.5 cursor-pointer text-sm sm:text-base">
+                <input type="radio" name="social_living" value="ไม่ได้อยู่คนเดียว หรือมีคนดูแลเมื่อเจ็บป่วย" class="mt-0.5">
+                <span>ไม่ได้อยู่คนเดียว หรือมีคนดูแลเมื่อเจ็บป่วย</span>
+              </label>
+              <label class="inline-flex items-start gap-2.5 cursor-pointer text-sm sm:text-base">
+                <input type="radio" name="social_living" value="อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย" class="mt-0.5">
+                <span>อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-2">2. ลักษณะที่อยู่อาศัย</span>
+            <div class="flex flex-col gap-2">
+              <label class="inline-flex items-start gap-2.5 cursor-pointer text-sm sm:text-base">
+                <input type="radio" name="social_housing" value="มั่นคงแข็งแรง หรือไม่มั่นคงแต่ไม่มีผลต่อความปลอดภัยในชีวิตและสุขภาพ" class="mt-0.5">
+                <span>มั่นคงแข็งแรง หรือไม่มั่นคงแต่ไม่มีผลต่อความปลอดภัยในชีวิตและสุขภาพ</span>
+              </label>
+              <label class="inline-flex items-start gap-2.5 cursor-pointer text-sm sm:text-base">
+                <input type="radio" name="social_housing" value="ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ" class="mt-0.5">
+                <span>ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ</span>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-2">3. ความเพียงพอของรายได้ในการดำเนินชีวิตประจำวัน</span>
+            <div class="flex flex-wrap gap-5">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-sm sm:text-base">
+                <input type="radio" name="social_income" value="เพียงพอ"> <span>เพียงพอ</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer text-sm sm:text-base">
+                <input type="radio" name="social_income" value="ไม่เพียงพอ"> <span>ไม่เพียงพอ</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. โรคเบาหวาน -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>1. โรคเบาหวาน</span>
+          <span id="badge_dm" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="space-y-3 mb-4">
+          <div class="flex flex-col gap-2.5">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer text-sm sm:text-base">
+              <input type="radio" name="dm_fasting_type" value="งดอาหารก่อนตรวจ 8 ชั่วโมงขึ้นไป">
+              <span>งดอาหารก่อนตรวจ 8 ชั่วโมงขึ้นไป</span>
+            </label>
+            <label class="inline-flex items-center flex-wrap gap-2 cursor-pointer text-sm sm:text-base">
+              <input type="radio" name="dm_fasting_type" value="หลังรับประทานอาหาร">
+              <span>หลังรับประทานอาหาร</span>
+              <input type="number" id="dm_hours" min="0" step="0.5" placeholder="ชม." class="w-20 rounded-lg border border-slate-300 px-2.5 py-1 text-center text-sm focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <span>ชม.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="max-w-xs mb-4">
+          <label for="dm_dtx" class="block text-sm font-semibold text-slate-700 mb-1.5">ระดับน้ำตาลจากปลายนิ้ว (mg%)</label>
+          <input type="number" id="dm_dtx" min="20" max="800" placeholder="เช่น 95" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+        </div>
+
+        <div>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer font-semibold text-sm sm:text-base text-slate-700">
+            <input type="checkbox" id="dm_treated">
+            <span>เป็นผู้ป่วยเบาหวานเดิม / กำลังรักษาอยู่</span>
+          </label>
+          <div id="dm_treat_box" class="hidden mt-3 bg-slate-50 border-l-4 border-brand-600 p-3.5 rounded-r-xl grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="dm_hosp" placeholder="รักษาที่ รพ." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+            <input type="text" id="dm_year" placeholder="ปีที่เริ่มรักษา (พ.ศ.)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. โรคความดันโลหิตสูง -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>2. โรคความดันโลหิตสูง</span>
+          <span id="badge_ht" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+          <div>
+            <span class="block text-sm font-semibold text-slate-700 mb-1.5">ครั้งที่ 1 (มม.ปรอท)</span>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="sbp1" placeholder="ตัวบน" class="w-full rounded-xl border border-slate-300 px-2 py-2.5 text-center text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <span class="font-bold text-slate-400">/</span>
+              <input type="number" id="dbp1" placeholder="ตัวล่าง" class="w-full rounded-xl border border-slate-300 px-2 py-2.5 text-center text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+            </div>
+          </div>
+          <div>
+            <span class="block text-sm font-semibold text-slate-700 mb-1.5">ครั้งที่ 2 (มม.ปรอท)</span>
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="sbp2" placeholder="ตัวบน" class="w-full rounded-xl border border-slate-300 px-2 py-2.5 text-center text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <span class="font-bold text-slate-400">/</span>
+              <input type="number" id="dbp2" placeholder="ตัวล่าง" class="w-full rounded-xl border border-slate-300 px-2 py-2.5 text-center text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+            </div>
+          </div>
+          <div>
+            <label for="ht_avg" class="block text-sm font-semibold text-slate-700 mb-1.5">ความดันเฉลี่ย</label>
+            <input type="text" id="ht_avg" readonly placeholder="-" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-center text-base font-bold text-brand-700">
+          </div>
+        </div>
+
+        <div>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer font-semibold text-sm sm:text-base text-slate-700">
+            <input type="checkbox" id="ht_treated">
+            <span>เป็นผู้ป่วยความดันโลหิตสูงเดิม / กำลังรักษาอยู่</span>
+          </label>
+          <div id="ht_treat_box" class="hidden mt-3 bg-slate-50 border-l-4 border-brand-600 p-3.5 rounded-r-xl grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="text" id="ht_hosp" placeholder="รักษาที่ รพ." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+            <input type="text" id="ht_year" placeholder="ปีที่เริ่มรักษา (พ.ศ.)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. บุหรี่ -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>3. บุหรี่</span>
+          <span id="badge_smoke" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="flex flex-col gap-2.5 text-sm sm:text-base">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="smoke_status" value="ไม่สูบ ไม่เคยสูบบุหรี่" data-code="1B52">
+            <span>1. ไม่สูบ ไม่เคยสูบบุหรี่ <span class="text-slate-400 text-xs">(1B52)</span></span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="smoke_status" value="ไม่สูบ เคยสูบบุหรี่แต่เลิกแล้ว" data-code="1B51">
+            <span>2. ไม่สูบ เคยสูบบุหรี่แต่เลิกแล้ว <span class="text-slate-400 text-xs">(1B51)</span></span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="smoke_status" value="สูบ-นานๆครั้ง" data-smoker="1">
+            <span>3. สูบ (นานๆ ครั้ง)</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="smoke_status" value="สูบ-เป็นครั้งคราว" data-smoker="1">
+            <span>3. สูบ (เป็นครั้งคราว)</span>
+          </label>
+          <label class="inline-flex items-center gap-2.5 cursor-pointer">
+            <input type="radio" name="smoke_status" value="สูบ-เป็นประจำ" data-smoker="1">
+            <span>3. สูบ (เป็นประจำ)</span>
           </label>
         </div>
-      </div>
-      <div class="grid">
-        <div class="field">
-          <label class="title">ระดับน้ำตาลจากปลายนิ้ว (mg%)</label>
-          <input type="number" id="dm_dtx" min="20" max="800" placeholder="เช่น 95">
-        </div>
-      </div>
-      <div class="field">
-        <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;">
-          <input type="checkbox" id="dm_treated"> เป็นผู้ป่วยเบาหวานเดิม / กำลังรักษาอยู่
-        </label>
-        <div id="dm_treat_box" class="sub-box hidden grid">
-          <input type="text" id="dm_hosp" placeholder="รักษาที่ รพ.">
-          <input type="text" id="dm_year" placeholder="ปีที่เริ่มรักษา (พ.ศ.)">
-        </div>
-      </div>
-    </div>
 
-    <!-- 2. โรคความดันโลหิตสูง -->
-    <div class="card">
-      <h2>2. โรคความดันโลหิตสูง <span id="badge_ht" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="grid">
-        <div class="field">
-          <label class="title">ครั้งที่ 1 (มม.ปรอท)</label>
-          <div class="bp-pair">
-            <input type="number" id="sbp1" placeholder="ตัวบน"> / <input type="number" id="dbp1" placeholder="ตัวล่าง">
+        <div id="smoke_sub" class="hidden mt-4 bg-slate-50 border-l-4 border-brand-600 p-4 rounded-r-xl space-y-4">
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-2">ปริมาณที่สูบต่อวัน</span>
+            <div class="flex flex-col gap-2 text-sm sm:text-base">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer"><input type="radio" name="smoke_qty" value="สูบ 1-10 มวน/วัน" data-code="1B501"> <span>3.1 สูบบุหรี่ 1-10 มวนต่อวัน (1B501)</span></label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer"><input type="radio" name="smoke_qty" value="สูบ 11-19 มวน/วัน" data-code="1B502"> <span>3.2 สูบบุหรี่ 11-19 มวนต่อวัน (1B502)</span></label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer"><input type="radio" name="smoke_qty" value="สูบ 20 มวนขึ้นไป/วัน" data-code="1B503"> <span>3.3 สูบบุหรี่ 20 มวนขึ้นไปต่อวัน (1B503)</span></label>
+            </div>
+          </div>
+          <div>
+            <span class="block text-sm font-semibold text-slate-800 mb-2">มวนแรกหลังตื่นนอน</span>
+            <div class="flex flex-col gap-2 text-sm sm:text-base">
+              <label class="inline-flex items-center gap-2.5 cursor-pointer"><input type="radio" name="smoke_first" value="มวนแรก < 30 นาที" data-code="1B504"> <span>3.4 น้อยกว่า 30 นาที (1B504)</span></label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer"><input type="radio" name="smoke_first" value="มวนแรก 30-59 นาที" data-code="1B505"> <span>3.5 มากกว่า 30 นาที แต่น้อยกว่า 1 ชั่วโมง (1B505)</span></label>
+              <label class="inline-flex items-center gap-2.5 cursor-pointer"><input type="radio" name="smoke_first" value="มวนแรก >= 1 ชม." data-code="1B506"> <span>3.6 1 ชั่วโมง หรือมากกว่า (1B506)</span></label>
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label class="title">ครั้งที่ 2 (มม.ปรอท)</label>
-          <div class="bp-pair">
-            <input type="number" id="sbp2" placeholder="ตัวบน"> / <input type="number" id="dbp2" placeholder="ตัวล่าง">
+      </section>
+
+      <!-- 4. สุรา -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>4. สุรา</span>
+          <span id="badge_alcohol" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="flex flex-wrap gap-x-5 gap-y-2.5 text-sm sm:text-base">
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="alcohol_status" value="ไม่ดื่ม" data-code="1B600"> <span>ไม่ดื่ม (1B600)</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="alcohol_status" value="เคยดื่มแต่เลิกแล้ว เกิน 1 ปี" data-code="1B601"> <span>เคยดื่มแต่เลิกแล้ว เกิน 1 ปี (1B601)</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="alcohol_status" value="นานๆครั้ง" data-code="1B609"> <span>นานๆ ครั้ง (1B609)</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="alcohol_status" value="เป็นครั้งคราว" data-code="1B609"> <span>เป็นครั้งคราว (1B609)</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="alcohol_status" value="เป็นประจำ" data-code="1B609"> <span>เป็นประจำ (1B609)</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="alcohol_status" value="ไม่ทราบ" data-code="1B609"> <span>ไม่ทราบ (1B609)</span></label>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-500 mt-3">* กรณีดื่มสุรา ให้ประเมินเพิ่มเติมด้วยแบบประเมิน ASSIST</p>
+      </section>
+
+      <!-- 5. ภาวะซึมเศร้า (2Q) -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>5. ภาวะซึมเศร้า (2Q)</span>
+          <span id="badge_dep" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="divide-y divide-dashed divide-slate-200">
+          <div class="py-3 first:pt-0">
+            <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2">1. ใน 2 สัปดาห์ที่ผ่านมารวมวันนี้ ท่านรู้สึกหดหู่ เศร้าหรือท้อแท้สิ้นหวัง หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="dep_q1" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="dep_q1" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
+          <div class="py-3">
+            <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2">2. ใน 2 สัปดาห์ที่ผ่านมารวมวันนี้ ท่านรู้สึกเบื่อ ทำอะไรก็ไม่เพลิดเพลิน หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="dep_q2" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="dep_q2" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
+          <div class="py-3">
+            <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2">3. ใน 1 เดือนที่ผ่านมารวมวันนี้ ท่านมีความรู้สึกทุกข์ใจ จนไม่อยากมีชีวิตอยู่ หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="dep_q3" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="dep_q3" value="มี"> <span>มี</span></label>
+            </div>
           </div>
         </div>
-        <div class="field">
-          <label class="title">ความดันเฉลี่ย</label>
-          <input type="text" id="ht_avg" readonly placeholder="-">
-        </div>
-      </div>
-      <div class="field">
-        <label style="display:inline-flex;align-items:center;gap:6px;font-weight:600;">
-          <input type="checkbox" id="ht_treated"> เป็นผู้ป่วยความดันโลหิตสูงเดิม / กำลังรักษาอยู่
-        </label>
-        <div id="ht_treat_box" class="sub-box hidden grid">
-          <input type="text" id="ht_hosp" placeholder="รักษาที่ รพ.">
-          <input type="text" id="ht_year" placeholder="ปีที่เริ่มรักษา (พ.ศ.)">
-        </div>
-      </div>
-    </div>
 
-    <!-- 3. บุหรี่ -->
-    <div class="card">
-      <h2>3. บุหรี่ <span id="badge_smoke" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="opt-col">
-        <label><input type="radio" name="smoke_status" value="ไม่สูบ ไม่เคยสูบบุหรี่" data-code="1B52"> 1. ไม่สูบ ไม่เคยสูบบุหรี่ (1B52)</label>
-        <label><input type="radio" name="smoke_status" value="ไม่สูบ เคยสูบบุหรี่แต่เลิกแล้ว" data-code="1B51"> 2. ไม่สูบ เคยสูบบุหรี่แต่เลิกแล้ว (1B51)</label>
-        <label><input type="radio" name="smoke_status" value="สูบ-นานๆครั้ง" data-smoker="1"> 3. สูบ (นานๆ ครั้ง)</label>
-        <label><input type="radio" name="smoke_status" value="สูบ-เป็นครั้งคราว" data-smoker="1"> 3. สูบ (เป็นครั้งคราว)</label>
-        <label><input type="radio" name="smoke_status" value="สูบ-เป็นประจำ" data-smoker="1"> 3. สูบ (เป็นประจำ)</label>
-      </div>
-      <div id="smoke_sub" class="sub-box hidden">
-        <div class="field">
-          <label class="title">ปริมาณที่สูบต่อวัน</label>
-          <div class="opt-col">
-            <label><input type="radio" name="smoke_qty" value="สูบ 1-10 มวน/วัน" data-code="1B501"> 3.1 สูบบุหรี่ 1-10 มวนต่อวัน (1B501)</label>
-            <label><input type="radio" name="smoke_qty" value="สูบ 11-19 มวน/วัน" data-code="1B502"> 3.2 สูบบุหรี่ 11-19 มวนต่อวัน (1B502)</label>
-            <label><input type="radio" name="smoke_qty" value="สูบ 20 มวนขึ้นไป/วัน" data-code="1B503"> 3.3 สูบบุหรี่ 20 มวนขึ้นไปต่อวัน (1B503)</label>
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:0;">
-          <label class="title">มวนแรกหลังตื่นนอน</label>
-          <div class="opt-col">
-            <label><input type="radio" name="smoke_first" value="มวนแรก < 30 นาที" data-code="1B504"> 3.4 น้อยกว่า 30 นาที (1B504)</label>
-            <label><input type="radio" name="smoke_first" value="มวนแรก 30-59 นาที" data-code="1B505"> 3.5 มากกว่า 30 นาที แต่น้อยกว่า 1 ชั่วโมง (1B505)</label>
-            <label><input type="radio" name="smoke_first" value="มวนแรก >= 1 ชม." data-code="1B506"> 3.6 1 ชั่วโมง หรือมากกว่า (1B506)</label>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 4. สุรา -->
-    <div class="card">
-      <h2>4. สุรา <span id="badge_alcohol" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="opt-group">
-        <label><input type="radio" name="alcohol_status" value="ไม่ดื่ม" data-code="1B600"> ไม่ดื่ม (1B600)</label>
-        <label><input type="radio" name="alcohol_status" value="เคยดื่มแต่เลิกแล้ว เกิน 1 ปี" data-code="1B601"> เคยดื่มแต่เลิกแล้ว เกิน 1 ปี (1B601)</label>
-        <label><input type="radio" name="alcohol_status" value="นานๆครั้ง" data-code="1B609"> นานๆ ครั้ง (1B609)</label>
-        <label><input type="radio" name="alcohol_status" value="เป็นครั้งคราว" data-code="1B609"> เป็นครั้งคราว (1B609)</label>
-        <label><input type="radio" name="alcohol_status" value="เป็นประจำ" data-code="1B609"> เป็นประจำ (1B609)</label>
-        <label><input type="radio" name="alcohol_status" value="ไม่ทราบ" data-code="1B609"> ไม่ทราบ (1B609)</label>
-      </div>
-      <div class="note">* กรณีดื่มสุรา ให้ประเมินเพิ่มเติมด้วยแบบประเมิน ASSIST</div>
-    </div>
-
-    <!-- 5. ภาวะซึมเศร้า (2Q) -->
-    <div class="card">
-      <h2>5. ภาวะซึมเศร้า (2Q) <span id="badge_dep" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="q-row">
-        <label class="title">1. ใน 2 สัปดาห์ที่ผ่านมารวมวันนี้ ท่านรู้สึกหดหู่ เศร้าหรือท้อแท้สิ้นหวัง หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="dep_q1" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="dep_q1" value="มี"> มี</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">2. ใน 2 สัปดาห์ที่ผ่านมารวมวันนี้ ท่านรู้สึกเบื่อ ทำอะไรก็ไม่เพลิดเพลิน หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="dep_q2" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="dep_q2" value="มี"> มี</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">3. ใน 1 เดือนที่ผ่านมารวมวันนี้ ท่านมีความรู้สึกทุกข์ใจ จนไม่อยากมีชีวิตอยู่ หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="dep_q3" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="dep_q3" value="มี"> มี</label>
-        </div>
-      </div>
-      <div style="margin-top:8px;">
-        <label style="display:inline-flex;align-items:center;gap:6px;">
-          <input type="checkbox" id="dep_existing"> เป็นผู้ป่วยซึมเศร้าเดิม
-        </label>
-      </div>
-    </div>
-
-    <!-- 6. ปัญหาการนอน -->
-    <div class="card">
-      <h2>6. การประเมินปัญหาการนอน <span id="badge_sleep" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="q-row">
-        <label class="title">1. ผู้สูงอายุมีปัญหาการนอนหลับหรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="sleep_prob" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="sleep_prob" value="มีปัญหา"> มีปัญหา</label>
-        </div>
-        <div id="sleep_sub" class="sub-box hidden">
-          <div class="opt-group">
-            <label><input type="checkbox" name="sleep_item" value="นอนไม่หลับ"> นอนไม่หลับ</label>
-            <label><input type="checkbox" name="sleep_item" value="นอนมากไป"> นอนมากไป</label>
-            <label><input type="checkbox" name="sleep_item" value="นอนกรน"> นอนกรน</label>
-            <label><input type="checkbox" name="sleep_item" value="นอนละเมอ"> นอนละเมอ</label>
-          </div>
-          <input type="text" id="sleep_other" placeholder="อื่นๆ ระบุ..." style="margin-top:8px;">
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">2. ผู้สูงอายุมีอาการง่วง อ่อนเพลีย ตอนกลางวัน หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="sleep_daytime" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="sleep_daytime" value="มีปัญหา"> มีปัญหา</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- 7. สุขภาพช่องปาก -->
-    <div class="card">
-      <h2>7. พฤติกรรมเสี่ยงต่อสุขภาพช่องปาก <span id="badge_oral" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="q-row">
-        <label class="title">1.1 มีฟันผุ/รากฟันผุที่ไม่สามารถป้องกันหรือให้บริการได้ หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="oral_decay" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="oral_decay" value="มี"> มี</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">1.2 มีเหงือกบวม ฝีหนอง ฟันโยก หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="oral_gum" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="oral_gum" value="มี"> มี</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">1.3 จำนวนฟันแท้น้อยกว่าเกณฑ์ (อย่างน้อย 20 ซี่ หรือ 4 คู่สบ) หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="oral_teeth20" value="ไม่ใช่"> ไม่ใช่</label>
-          <label><input type="radio" name="oral_teeth20" value="ใช่"> ใช่</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">2. ปัญหาเนื้อเยื่อช่องปาก: มีก้อน รอยแดงรอยขาว แผลเรื้อรัง นานกว่า 2 สัปดาห์ หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="oral_tissue" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="oral_tissue" value="มี"> มี</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">3. ปัญหาปากแห้ง น้ำลายแห้ง: ต้องดื่มน้ำตามเพื่อช่วยกลืนบ่อยครั้ง/ ลิ้นแห้งติดเพดานบ่อย หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="oral_dry" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="oral_dry" value="มี"> มี</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">4. สภาพช่องปาก (Oral Hygiene) สะอาด หรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="oral_hygiene" value="สะอาด"> สะอาด</label>
-          <label><input type="radio" name="oral_hygiene" value="ไม่สะอาด"> ไม่สะอาด</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- 8. สุขภาวะทางตา -->
-    <div class="card">
-      <h2>8. สุขภาวะทางตา <span id="badge_eye" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="amsler-wrap">
-        <div style="font-weight:600;margin-bottom:6px;">ตารางแอมสเลอร์ (Amsler Grid) สำหรับข้อ 5</div>
-        <div id="amslerThumb"></div>
-        <div style="margin-top:8px;">
-          <button type="button" class="btn btn-outline btn-sm" onclick="openAmslerModal()">ขยายตารางเต็มหน้าจอ (ระยะ 1 ฟุต)</button>
-        </div>
-      </div>
-
-      <div class="q-row">
-        <label class="title">1. นับนิ้วในระยะ 3 เมตร ได้ถูกต้อง น้อยกว่า 3 ใน 4 ครั้ง</label>
-        <div class="opt-group">
-          <label><input type="radio" name="eye_q1" value="ไม่ใช่" data-code="1B1243"> ไม่ใช่ (1B1243)</label>
-          <label><input type="radio" name="eye_q1" value="ใช่" data-code="1B1244"> ใช่ (1B1244)</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">2. อ่านหนังสือพิมพ์หน้าหนึ่งในระยะ 1 ฟุต ไม่ได้</label>
-        <div class="opt-group">
-          <label><input type="radio" name="eye_q2" value="ไม่ใช่" data-code="1B1240"> ไม่ใช่ (1B1240)</label>
-          <label><input type="radio" name="eye_q2" value="ใช่" data-code="1B1241"> ใช่ (1B1241)</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">3. ปิดตาดูทีละข้าง พบว่า ตามัวคล้ายมีหมอกบัง</label>
-        <div class="opt-group">
-          <label><input type="radio" name="eye_q3" value="ไม่ใช่" data-code="1B1250"> ไม่ใช่ (1B1250)</label>
-          <label><input type="radio" name="eye_q3" value="ใช่" data-code="1B1251"> ใช่ (1B1251)</label>
-        </div>
-        <div id="eye_q3_side" class="opt-group hidden" style="margin-left:16px;margin-top:6px;">
-          <span>ข้างที่พบ:</span>
-          <label><input type="checkbox" name="eye_q3_lr" value="ซ้าย"> ซ้าย</label>
-          <label><input type="checkbox" name="eye_q3_lr" value="ขวา"> ขวา</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">4. ปิดตาดูทีละข้าง พบว่า มองเห็นชัดแต่ตรงกลาง ไม่เห็นรอบข้าง หรือมักเดินชนประตู สิ่งของบ่อยๆ</label>
-        <div class="opt-group">
-          <label><input type="radio" name="eye_q4" value="ไม่ใช่" data-code="1B1253"> ไม่ใช่ (1B1253)</label>
-          <label><input type="radio" name="eye_q4" value="ใช่" data-code="1B1254"> ใช่ (1B1254)</label>
-        </div>
-        <div id="eye_q4_side" class="opt-group hidden" style="margin-left:16px;margin-top:6px;">
-          <span>ข้างที่พบ:</span>
-          <label><input type="checkbox" name="eye_q4_lr" value="ซ้าย"> ซ้าย</label>
-          <label><input type="checkbox" name="eye_q4_lr" value="ขวา"> ขวา</label>
-        </div>
-      </div>
-      <div class="q-row">
-        <label class="title">5. ปิดตาดูทีละข้าง มองตารางแอมสเลอร์ที่ระยะ 1 ฟุต แล้วพบว่ามีภาพส่วนใดส่วนหนึ่งบิดเบี้ยว หรือมีเงาสีดำบัง</label>
-        <div class="opt-group">
-          <label><input type="radio" name="eye_q5" value="ไม่ใช่" data-code="1B1256"> ไม่ใช่ (1B1256)</label>
-          <label><input type="radio" name="eye_q5" value="ใช่" data-code="1B1257"> ใช่ (1B1257)</label>
-        </div>
-        <div id="eye_q5_side" class="opt-group hidden" style="margin-left:16px;margin-top:6px;">
-          <span>ข้างที่พบ:</span>
-          <label><input type="checkbox" name="eye_q5_lr" value="ซ้าย"> ซ้าย</label>
-          <label><input type="checkbox" name="eye_q5_lr" value="ขวา"> ขวา</label>
-        </div>
-      </div>
-    </div>
-
-    <!-- 9. Mini-Cog -->
-    <div class="card">
-      <h2>9. การทดสอบสภาพสมอง (Mini-Cog) <span id="badge_cog" class="badge badge-neutral">รอประเมิน</span></h2>
-      <div class="sub-box" style="margin-top:0;margin-bottom:12px;">
-        <strong>ขั้นที่ 1:</strong> บอก 3 คำให้ฟังและพูดตาม แล้วจำไว้: <strong style="color:var(--primary);font-size:1.1rem;">“หลานสาว &nbsp; สวรรค์ &nbsp; ภูเขา”</strong>
-      </div>
-
-      <div class="field">
-        <label class="title">ขั้นที่ 2: วาดรูปนาฬิกา โดยใส่ตัวเลขและเข็มนาฬิกาที่เวลา 11.10 น.</label>
-        <div class="note">ใช้นิ้ววาดบนหน้าจอได้เลย (หรือวาดบนกระดาษแล้วติ๊กคะแนนด้านล่าง)</div>
-        <div class="clock-wrap">
-          <canvas id="clockCanvas" width="280" height="280"></canvas>
-          <div style="margin-top:8px;display:flex;gap:8px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="clearClock()">ล้างภาพวาด</button>
-          </div>
-        </div>
-        <div class="opt-col">
-          <label><input type="checkbox" id="cog_clock_num"> ใส่ตัวเลขหน้าปัดนาฬิกาได้ถูกต้อง (1 คะแนน)</label>
-          <label><input type="checkbox" id="cog_clock_hand"> ใส่เข็มนาฬิกาที่เวลา 11.10 น. ได้ถูกต้อง (1 คะแนน)</label>
-        </div>
-      </div>
-
-      <div class="field" style="margin-top:14px;">
-        <label class="title">ขั้นที่ 3: ให้บอก 3 คำที่ให้จำเมื่อสักครู่ (ติ๊กคำที่ตอบได้)</label>
-        <div class="opt-group">
-          <label><input type="checkbox" name="cog_word" value="หลานสาว"> หลานสาว</label>
-          <label><input type="checkbox" name="cog_word" value="สวรรค์"> สวรรค์</label>
-          <label><input type="checkbox" name="cog_word" value="ภูเขา"> ภูเขา</label>
-        </div>
-        <div style="margin-top:8px;">
-          <label style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);">
-            <input type="checkbox" id="cog_done"> ยืนยันว่าทำแบบทดสอบข้อ 9 แล้ว (กรณีได้ 0 คะแนน)
+        <div class="mt-3 pt-2">
+          <label class="inline-flex items-center gap-2.5 cursor-pointer text-sm sm:text-base text-slate-700 font-medium">
+            <input type="checkbox" id="dep_existing"> <span>เป็นผู้ป่วยซึมเศร้าเดิม</span>
           </label>
         </div>
-        <div id="cog_score_text" class="note" style="font-weight:600;color:var(--text);margin-top:6px;">
-          คะแนนนาฬิกา: 0/2 | คะแนนทวนคำ: 0/3 (เกณฑ์ผ่าน: นาฬิกา 2 คะแนน และทวนคำ ≥ 2 คะแนน)
+      </section>
+
+      <!-- 6. ปัญหาการนอน -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>6. การประเมินปัญหาการนอน</span>
+          <span id="badge_sleep" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="divide-y divide-dashed divide-slate-200">
+          <div class="py-3 first:pt-0">
+            <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2">1. ผู้สูงอายุมีปัญหาการนอนหลับหรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="sleep_prob" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="sleep_prob" value="มีปัญหา"> <span>มีปัญหา</span></label>
+            </div>
+            <div id="sleep_sub" class="hidden mt-3 bg-slate-50 border-l-4 border-brand-600 p-3.5 rounded-r-xl space-y-3">
+              <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm sm:text-base">
+                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sleep_item" value="นอนไม่หลับ"> <span>นอนไม่หลับ</span></label>
+                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sleep_item" value="นอนมากไป"> <span>นอนมากไป</span></label>
+                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sleep_item" value="นอนกรน"> <span>นอนกรน</span></label>
+                <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="sleep_item" value="นอนละเมอ"> <span>นอนละเมอ</span></label>
+              </div>
+              <input type="text" id="sleep_other" placeholder="อื่นๆ ระบุ..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+            </div>
+          </div>
+
+          <div class="py-3 pb-0">
+            <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2">2. ผู้สูงอายุมีอาการง่วง อ่อนเพลีย ตอนกลางวัน หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="sleep_daytime" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="sleep_daytime" value="มีปัญหา"> <span>มีปัญหา</span></label>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- 10. การขาดสารอาหาร -->
-    <div class="card">
-      <h2>10. การขาดสารอาหาร <span id="badge_nutr" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="q-row">
-        <label class="title">1. น้ำหนักลดมากกว่า 3 กิโลกรัม ภายในช่วงเวลา 3 เดือนที่ผ่านมา</label>
-        <div class="opt-group">
-          <label><input type="radio" name="nutr_weightloss" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="nutr_weightloss" value="มี"> มี</label>
+      <!-- 7. สุขภาพช่องปาก -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>7. พฤติกรรมเสี่ยงต่อสุขภาพช่องปาก</span>
+          <span id="badge_oral" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="divide-y divide-dashed divide-slate-200 text-sm sm:text-base">
+          <div class="py-3 first:pt-0">
+            <span class="block font-semibold text-slate-800 mb-2">1.1 มีฟันผุ/รากฟันผุที่ไม่สามารถป้องกันหรือให้บริการได้ หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_decay" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_decay" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
+          <div class="py-3">
+            <span class="block font-semibold text-slate-800 mb-2">1.2 มีเหงือกบวม ฝีหนอง ฟันโยก หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_gum" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_gum" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
+          <div class="py-3">
+            <span class="block font-semibold text-slate-800 mb-2">1.3 จำนวนฟันแท้น้อยกว่าเกณฑ์ (อย่างน้อย 20 ซี่ หรือ 4 คู่สบ) หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_teeth20" value="ไม่ใช่"> <span>ไม่ใช่</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_teeth20" value="ใช่"> <span>ใช่</span></label>
+            </div>
+          </div>
+          <div class="py-3">
+            <span class="block font-semibold text-slate-800 mb-2">2. ปัญหาเนื้อเยื่อช่องปาก: มีก้อน รอยแดงรอยขาว แผลเรื้อรัง นานกว่า 2 สัปดาห์ หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_tissue" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_tissue" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
+          <div class="py-3">
+            <span class="block font-semibold text-slate-800 mb-2">3. ปัญหาปากแห้ง น้ำลายแห้ง: ต้องดื่มน้ำตามเพื่อช่วยกลืนบ่อยครั้ง/ ลิ้นแห้งติดเพดานบ่อย หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_dry" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_dry" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
+          <div class="py-3 pb-0">
+            <span class="block font-semibold text-slate-800 mb-2">4. สภาพช่องปาก (Oral Hygiene) สะอาด หรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_hygiene" value="สะอาด"> <span>สะอาด</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="oral_hygiene" value="ไม่สะอาด"> <span>ไม่สะอาด</span></label>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="q-row">
-        <label class="title">2. มีความอยากอาหารลดลงหรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="nutr_appetite" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="nutr_appetite" value="มี"> มี</label>
+      </section>
+
+      <!-- 8. การทดสอบสภาพสมอง (Mini-Cog) -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>8. การทดสอบสภาพสมอง (Mini-Cog)</span>
+          <span id="badge_cog" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอประเมิน</span>
+        </h2>
+
+        <div class="bg-brand-50 border-l-4 border-brand-600 p-3.5 rounded-r-xl mb-4 text-sm sm:text-base">
+          <span class="font-bold text-slate-800">ขั้นที่ 1:</span> บอก 3 คำให้ฟังและพูดตาม แล้วจำไว้:
+          <strong class="text-brand-700 text-lg block sm:inline mt-1 sm:mt-0 sm:ml-2">“หลานสาว &nbsp; สวรรค์ &nbsp; ภูเขา”</strong>
         </div>
-      </div>
-    </div>
 
-    <!-- 11. การได้ยิน -->
-    <div class="card">
-      <h2>11. การได้ยิน <span id="badge_hearing" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="note" style="margin-bottom:8px;">วิธีตรวจ: ถูนิ้วโป้งกับนิ้วชี้ห่างจากหูของผู้สูงอายุประมาณ 1 นิ้ว ทีละข้าง</div>
-      <div class="opt-group">
-        <label><input type="radio" name="hearing_result" value="ปกติ"> ปกติ</label>
-        <label><input type="radio" name="hearing_result" value="ได้ยินข้างเดียว"> ได้ยินข้างเดียว</label>
-        <label><input type="radio" name="hearing_result" value="ไม่ได้ยินทั้งสองข้าง"> ไม่ได้ยินทั้งสองข้าง</label>
-      </div>
-    </div>
+        <div class="mb-5">
+          <span class="block text-sm sm:text-base font-semibold text-slate-800">ขั้นที่ 2: วาดรูปนาฬิกา โดยใส่ตัวเลขและเข็มนาฬิกาที่เวลา 11.10 น.</span>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">ใช้นิ้วลากวาดบนหน้าจอได้เลย (หรือให้ผู้สูงอายุวาดบนกระดาษแล้วติ๊กคะแนนด้านล่าง)</p>
 
-    <!-- 12. การกลั้นปัสสาวะ -->
-    <div class="card">
-      <h2>12. การกลั้นปัสสาวะ <span id="badge_urine" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <label class="title">มีปัสสาวะเล็ด หรือ ปัสสาวะราด จนทำให้เกิดปัญหาในการใช้ชีวิตประจำวัน หรือไม่</label>
-      <div class="opt-group">
-        <label><input type="radio" name="urine_status" value="ไม่มี" data-code="1B1284"> ไม่มี - ปกติ (1B1284)</label>
-        <label><input type="radio" name="urine_status" value="มี" data-code="1B1285"> มี - ผิดปกติ และส่งต่อเจ้าหน้าที่ (1B1285)</label>
-      </div>
-    </div>
+          <div class="flex flex-col items-center bg-slate-50 p-4 rounded-xl border border-slate-200 my-3">
+            <div id="clockContainer" class="w-full max-w-[280px] aspect-square">
+              <canvas id="clockCanvas" class="w-full h-full bg-white border-2 border-slate-300 rounded-xl cursor-crosshair shadow-inner"></canvas>
+            </div>
+            <div class="mt-3 flex flex-wrap justify-center gap-2">
+              <button type="button" id="toggleClockNumBtn" onclick="toggleClockNumbers()" class="px-4 py-1.5 rounded-lg border border-brand-600 bg-brand-50 text-brand-700 text-sm font-semibold hover:bg-brand-100 active:scale-95 transition">
+                ซ่อนตัวเลขบนหน้าปัด
+              </button>
+              <button type="button" onclick="clearClock()" class="px-4 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-100 active:scale-95 transition">
+                ล้างภาพวาด
+              </button>
+            </div>
+          </div>
 
-    <!-- 13. ข้อเข่า -->
-    <div class="card">
-      <h2>13. การคัดกรองข้อเข่า <span id="badge_knee" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <label class="title">ท่านมีอาการปวดเข่าใน 1 เดือนที่ผ่านมาหรือไม่</label>
-      <div class="opt-col">
-        <label><input type="radio" name="knee_status" value="ปกติ" data-code="1B1270"> ไม่ปวดเข่า / ปวดนานๆ ครั้ง ไม่บ่อย - ปกติ (1B1270)</label>
-        <label><input type="radio" name="knee_status" value="เสี่ยงต่อข้อเข่าเสื่อม (ส่งต่อประเมินที่ รพ.สต.)" data-code=""> ปวดเข่า (ปวดทุกวัน/หายไม่เท่าไหร่ก็ปวดอีก) - เสี่ยงต่อข้อเข่าเสื่อม</label>
-      </div>
-    </div>
-
-    <!-- 14. การหกล้ม -->
-    <div class="card">
-      <h2>14. การประเมินความเสี่ยงในการหกล้ม <span id="badge_fall" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="field">
-        <label class="title">เลือกกลุ่มประเมิน (ระบบเลือกให้อัตโนมัติตามอายุ หรือปรับเป็นติดเตียงได้)</label>
-        <div class="opt-group">
-          <label><input type="radio" name="fall_group" value="60-69 ปี"> อายุ 60-69 ปี</label>
-          <label><input type="radio" name="fall_group" value="70 ปีขึ้นไป"> อายุ 70 ปีขึ้นไป</label>
-          <label><input type="radio" name="fall_group" value="ผู้ป่วยติดเตียง เดินไม่ได้"> ผู้ป่วยติดเตียง เดินไม่ได้</label>
+          <div class="flex flex-col gap-2.5 text-sm sm:text-base">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" id="cog_clock_num">
+              <span>ใส่ตัวเลขหน้าปัดนาฬิกาได้ถูกต้อง (1 คะแนน)</span>
+            </label>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+              <input type="checkbox" id="cog_clock_hand">
+              <span>ใส่เข็มนาฬิกาที่เวลา 11.10 น. ได้ถูกต้อง (1 คะแนน)</span>
+            </label>
+          </div>
         </div>
-      </div>
 
-      <div id="fall_60_box" class="sub-box hidden">
-        <div class="field">
-          <label class="title">ในระยะเวลา 6 เดือนที่ผ่านมา หกล้มกี่ครั้ง</label>
-          <input type="number" id="fall_count" min="0" placeholder="จำนวนครั้ง" style="max-width:160px;">
+        <div>
+          <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2">ขั้นที่ 3: ให้บอก 3 คำที่ให้จำเมื่อสักครู่ (ติ๊กคำที่ตอบได้)</span>
+          <div class="flex flex-wrap gap-5 text-sm sm:text-base">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="cog_word" value="หลานสาว"> <span>หลานสาว</span></label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="cog_word" value="สวรรค์"> <span>สวรรค์</span></label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" name="cog_word" value="ภูเขา"> <span>ภูเขา</span></label>
+          </div>
+          <div class="mt-3">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-xs sm:text-sm text-slate-500">
+              <input type="checkbox" id="cog_done">
+              <span>ยืนยันว่าทำแบบทดสอบข้อ 8 แล้ว (กรณีได้ 0 คะแนน)</span>
+            </label>
+          </div>
+          <div id="cog_score_text" class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700">
+            คะแนนนาฬิกา: 0/2 | คะแนนทวนคำ: 0/3 (เกณฑ์ผ่าน: นาฬิกา 2 คะแนน และทวนคำ ≥ 2 คะแนน)
+          </div>
         </div>
-        <div class="opt-col">
-          <label><input type="radio" name="fall_60_opt" value="0-1 ครั้ง ปกติ" data-code="1B1200"> 0-1 ครั้ง ปกติ (1B1200)</label>
-          <label><input type="radio" name="fall_60_opt" value="หกล้ม 1 ครั้งและบาดเจ็บ หรือ 2 ครั้งขึ้นไป (ส่งต่อ TUGT)" data-code="1B1209"> 1 ครั้งและบาดเจ็บ หรือ 2 ครั้งขึ้นไป - ส่งต่อคัดกรอง TUGT (1B1209)</label>
-          <label><input type="radio" name="fall_60_opt" value="มีปัญหาสุขภาพที่มีผลต่อการทรงตัว (ส่งต่อ TUGT)" data-code="1B1209"> มีปัญหาสุขภาพที่มีผลต่อการทรงตัว เช่น อัมพาตครึ่งซีก - ส่งต่อคัดกรอง TUGT (1B1209)</label>
+      </section>
+
+      <!-- 9. การขาดสารอาหาร -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>9. การขาดสารอาหาร</span>
+          <span id="badge_nutr" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="divide-y divide-dashed divide-slate-200 text-sm sm:text-base">
+          <div class="py-3 first:pt-0">
+            <span class="block font-semibold text-slate-800 mb-2">1. น้ำหนักลดมากกว่า 3 กิโลกรัม ภายในช่วงเวลา 3 เดือนที่ผ่านมา</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="nutr_weightloss" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="nutr_weightloss" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
+          <div class="py-3 pb-0">
+            <span class="block font-semibold text-slate-800 mb-2">2. มีความอยากอาหารลดลงหรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="nutr_appetite" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="nutr_appetite" value="มี"> <span>มี</span></label>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div id="fall_70_box" class="sub-box hidden">
-        <strong>กลุ่มอายุ 70 ปีขึ้นไป:</strong> มีความเสี่ยง ไม่ระบุรายละเอียด — ส่งต่อคัดกรอง TUGT (รหัส <code>1B1209</code>)
-      </div>
-
-      <div id="fall_bed_box" class="sub-box hidden">
-        <strong>ผู้ป่วยติดเตียง เดินไม่ได้:</strong> มีความเสี่ยง ให้คำแนะนำ และรักษา (รหัส <code>1B1201</code>)
-      </div>
-    </div>
-
-    <!-- 15. Barthel ADL -->
-    <div class="card">
-      <h2>15. กิจวัตรประจำวัน (Barthel ADL) <span id="badge_adl" class="badge badge-neutral">0 / 20 คะแนน</span></h2>
-      <div id="adl_container"></div>
-    </div>
-
-    <!-- 16. วัณโรคปอด -->
-    <div class="card">
-      <h2>16. คัดกรองวัณโรคปอด (Z111) <span id="badge_tb" class="badge badge-ok">0 คะแนน (ปกติ)</span></h2>
-      <div class="note" style="margin-bottom:8px;">ติ๊กเฉพาะอาการที่ “มี” (คะแนนรวม ≥ 3 คะแนน แสดงว่ามีความเสี่ยงต่อวัณโรคปอด)</div>
-      <div class="opt-col">
-        <label><input type="checkbox" name="tb_item" value="ไอทุกวันเกิน 2 สัปดาห์" data-score="3"> ไอทุกวัน เกิน 2 สัปดาห์ (+3 คะแนน)</label>
-        <label><input type="checkbox" name="tb_item" value="ไอเป็นเลือดใน 1 เดือน" data-score="3"> ไอเป็นเลือด ใน 1 เดือนที่ผ่านมา (+3 คะแนน)</label>
-        <label><input type="checkbox" name="tb_item" value="ไอน้อยกว่า 2 สัปดาห์" data-score="2"> ไอน้อยกว่า 2 สัปดาห์ (+2 คะแนน)</label>
-        <label><input type="checkbox" name="tb_item" value="น้ำหนักลดไม่ทราบสาเหตุ" data-score="1"> น้ำหนักลด โดยไม่ทราบสาเหตุ ใน 1 เดือนที่ผ่านมา (+1 คะแนน)</label>
-        <label><input type="checkbox" name="tb_item" value="มีไข้ทุกวันนาน 1 สัปดาห์" data-score="1"> มีไข้ทุกวันนาน 1 สัปดาห์ ใน 1 เดือนที่ผ่านมา (+1 คะแนน)</label>
-        <label><input type="checkbox" name="tb_item" value="เหงื่อออกมากผิดปกติตอนกลางคืน" data-score="1"> เหงื่อออกมากผิดปกติตอนกลางคืน ใน 1 เดือนที่ผ่านมา (+1 คะแนน)</label>
-      </div>
-    </div>
-
-    <!-- 17. มะเร็งเต้านม (เฉพาะผู้หญิง) -->
-    <div id="card_breast" class="card hidden">
-      <h2>17. การคัดกรองมะเร็งเต้านม (เฉพาะผู้หญิง) <span id="badge_breast" class="badge badge-neutral">รอข้อมูล</span></h2>
-      <div class="q-row">
-        <label class="title">1. ในช่วง 1 เดือนที่ผ่านมา ท่านเคยตรวจเต้านมด้วยตนเองหรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="breast_self" value="ไม่เคย"> ไม่เคย</label>
-          <label><input type="radio" name="breast_self" value="เคย"> เคย</label>
+      <!-- 10. การได้ยิน -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>10. การได้ยิน</span>
+          <span id="badge_hearing" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">วิธีตรวจ: ถูนิ้วโป้งกับนิ้วชี้ห่างจากหูของผู้สูงอายุประมาณ 1 นิ้ว ทีละข้าง</p>
+        <div class="flex flex-wrap gap-5 text-sm sm:text-base">
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="hearing_result" value="ปกติ"> <span>ปกติ</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="hearing_result" value="ได้ยินข้างเดียว"> <span>ได้ยินข้างเดียว</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="hearing_result" value="ไม่ได้ยินทั้งสองข้าง"> <span>ไม่ได้ยินทั้งสองข้าง</span></label>
         </div>
-      </div>
-      <div class="q-row">
-        <label class="title">2. พบก้อนที่เต้านมหรือไม่</label>
-        <div class="opt-group">
-          <label><input type="radio" name="breast_lump" value="ไม่มี"> ไม่มี</label>
-          <label><input type="radio" name="breast_lump" value="มี"> มี (ส่งต่อตรวจวินิจฉัย)</label>
+      </section>
+
+      <!-- 11. การกลั้นปัสสาวะ -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>11. การกลั้นปัสสาวะ</span>
+          <span id="badge_urine" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+        <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2.5">มีปัสสาวะเล็ด หรือ ปัสสาวะราด จนทำให้เกิดปัญหาในการใช้ชีวิตประจำวัน หรือไม่</span>
+        <div class="flex flex-wrap gap-5 text-sm sm:text-base">
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="urine_status" value="ไม่มี" data-code="1B1284"> <span>ไม่มี - ปกติ (1B1284)</span></label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="urine_status" value="มี" data-code="1B1285"> <span>มี - ผิดปกติ และส่งต่อเจ้าหน้าที่ (1B1285)</span></label>
         </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- สรุปผลก่อนบันทึก -->
-    <div class="card" style="border:2px solid var(--primary);">
-      <h2>สรุปความผิดปกติ / รายการส่งต่อ</h2>
-      <div id="referral_box" style="font-size:0.98rem;">ยังไม่มีรายการผิดปกติ</div>
-      <div style="margin-top:16px;">
-        <button type="submit" id="submitBtn" class="btn btn-primary">บันทึกข้อมูลลง Google Sheets</button>
-      </div>
-    </div>
-  </form>
-</div>
+      <!-- 12. การคัดกรองข้อเข่า -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>12. การคัดกรองข้อเข่า</span>
+          <span id="badge_knee" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+        <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2.5">ท่านมีอาการปวดเข่าใน 1 เดือนที่ผ่านมาหรือไม่</span>
+        <div class="flex flex-col gap-2.5 text-sm sm:text-base">
+          <label class="inline-flex items-start gap-2.5 cursor-pointer">
+            <input type="radio" name="knee_status" value="ปกติ" data-code="1B1270" class="mt-0.5">
+            <span>ไม่ปวดเข่า / ปวดนานๆ ครั้ง ไม่บ่อย - ปกติ (1B1270)</span>
+          </label>
+          <label class="inline-flex items-start gap-2.5 cursor-pointer">
+            <input type="radio" name="knee_status" value="เสี่ยงต่อข้อเข่าเสื่อม (ส่งต่อประเมินที่ รพ.สต.)" data-code="" class="mt-0.5">
+            <span>ปวดเข่า (ปวดทุกวัน/หายไม่เท่าไหร่ก็ปวดอีก) - เสี่ยงต่อข้อเข่าเสื่อม</span>
+          </label>
+        </div>
+      </section>
 
-<!-- Modal ตาราง Amsler Grid เต็มจอ -->
-<div id="amslerModal" class="modal hidden" onclick="closeAmslerModal()">
-  <div class="modal-box" onclick="event.stopPropagation()">
-    <div style="font-weight:700;margin-bottom:10px;">ปิดตาทีละข้าง มองจุดสีดำตรงกลางที่ระยะ 1 ฟุต</div>
-    <div id="amslerFull"></div>
-    <div style="margin-top:12px;">
-      <button type="button" class="btn btn-primary" style="padding:10px;" onclick="closeAmslerModal()">ปิดหน้าต่าง</button>
+      <!-- 13. การหกล้ม -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>13. การประเมินความเสี่ยงในการหกล้ม</span>
+          <span id="badge_fall" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="mb-3">
+          <span class="block text-sm font-semibold text-slate-800 mb-2">เลือกกลุ่มประเมิน (ระบบเลือกให้อัตโนมัติตามอายุ หรือปรับเป็นติดเตียงได้)</span>
+          <div class="flex flex-wrap gap-4 text-sm sm:text-base">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="fall_group" value="60-69 ปี"> <span>อายุ 60-69 ปี</span></label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="fall_group" value="70 ปีขึ้นไป"> <span>อายุ 70 ปีขึ้นไป</span></label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="fall_group" value="ผู้ป่วยติดเตียง เดินไม่ได้"> <span>ผู้ป่วยติดเตียง เดินไม่ได้</span></label>
+          </div>
+        </div>
+
+        <div id="fall_60_box" class="hidden mt-3 bg-slate-50 border-l-4 border-brand-600 p-4 rounded-r-xl space-y-3">
+          <div>
+            <label for="fall_count" class="block text-sm font-semibold text-slate-700 mb-1.5">ในระยะเวลา 6 เดือนที่ผ่านมา หกล้มกี่ครั้ง</label>
+            <input type="number" id="fall_count" min="0" placeholder="จำนวนครั้ง" class="w-40 rounded-xl border border-slate-300 px-3 py-2 text-base bg-white focus:outline-none focus:ring-2 focus:ring-brand-600">
+          </div>
+          <div class="flex flex-col gap-2 text-sm sm:text-base">
+            <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="radio" name="fall_60_opt" value="0-1 ครั้ง ปกติ" data-code="1B1200" class="mt-0.5"> <span>0-1 ครั้ง ปกติ (1B1200)</span></label>
+            <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="radio" name="fall_60_opt" value="หกล้ม 1 ครั้งและบาดเจ็บ หรือ 2 ครั้งขึ้นไป (ส่งต่อ TUGT)" data-code="1B1209" class="mt-0.5"> <span>1 ครั้งและบาดเจ็บ หรือ 2 ครั้งขึ้นไป - ส่งต่อคัดกรอง TUGT (1B1209)</span></label>
+            <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="radio" name="fall_60_opt" value="มีปัญหาสุขภาพที่มีผลต่อการทรงตัว (ส่งต่อ TUGT)" data-code="1B1209" class="mt-0.5"> <span>มีปัญหาสุขภาพที่มีผลต่อการทรงตัว เช่น อัมพาตครึ่งซีก - ส่งต่อคัดกรอง TUGT (1B1209)</span></label>
+          </div>
+        </div>
+
+        <div id="fall_70_box" class="hidden mt-3 bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded-r-xl text-sm sm:text-base text-amber-900">
+          <strong>กลุ่มอายุ 70 ปีขึ้นไป:</strong> มีความเสี่ยง ไม่ระบุรายละเอียด — ส่งต่อคัดกรอง TUGT (รหัส <span class="font-bold">1B1209</span>)
+        </div>
+
+        <div id="fall_bed_box" class="hidden mt-3 bg-rose-50 border-l-4 border-rose-500 p-3.5 rounded-r-xl text-sm sm:text-base text-rose-900">
+          <strong>ผู้ป่วยติดเตียง เดินไม่ได้:</strong> มีความเสี่ยง ให้คำแนะนำ และรักษา (รหัส <span class="font-bold">1B1201</span>)
+        </div>
+      </section>
+
+      <!-- 14. Barthel ADL -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>14. กิจวัตรประจำวัน (Barthel ADL)</span>
+          <span id="badge_adl" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">0 / 20 คะแนน</span>
+        </h2>
+        <div id="adl_container" class="divide-y divide-dashed divide-slate-200"></div>
+      </section>
+
+      <!-- 15. วัณโรคปอด -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>15. คัดกรองวัณโรคปอด (Z111)</span>
+          <span id="badge_tb" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800">0 คะแนน (ปกติ)</span>
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 mb-3">ติ๊กเฉพาะอาการที่ “มี” (คะแนนรวม ≥ 3 คะแนน แสดงว่ามีความเสี่ยงต่อวัณโรคปอด)</p>
+        <div class="flex flex-col gap-2.5 text-sm sm:text-base">
+          <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="checkbox" name="tb_item" value="ไอทุกวันเกิน 2 สัปดาห์" data-score="3" class="mt-0.5"> <span>ไอทุกวัน เกิน 2 สัปดาห์ <strong class="text-brand-700">(+3 คะแนน)</strong></span></label>
+          <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="checkbox" name="tb_item" value="ไอเป็นเลือดใน 1 เดือน" data-score="3" class="mt-0.5"> <span>ไอเป็นเลือด ใน 1 เดือนที่ผ่านมา <strong class="text-brand-700">(+3 คะแนน)</strong></span></label>
+          <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="checkbox" name="tb_item" value="ไอน้อยกว่า 2 สัปดาห์" data-score="2" class="mt-0.5"> <span>ไอน้อยกว่า 2 สัปดาห์ <strong class="text-brand-700">(+2 คะแนน)</strong></span></label>
+          <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="checkbox" name="tb_item" value="น้ำหนักลดไม่ทราบสาเหตุ" data-score="1" class="mt-0.5"> <span>น้ำหนักลด โดยไม่ทราบสาเหตุ ใน 1 เดือนที่ผ่านมา <strong class="text-brand-700">(+1 คะแนน)</strong></span></label>
+          <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="checkbox" name="tb_item" value="มีไข้ทุกวันนาน 1 สัปดาห์" data-score="1" class="mt-0.5"> <span>มีไข้ทุกวันนาน 1 สัปดาห์ ใน 1 เดือนที่ผ่านมา <strong class="text-brand-700">(+1 คะแนน)</strong></span></label>
+          <label class="inline-flex items-start gap-2.5 cursor-pointer"><input type="checkbox" name="tb_item" value="เหงื่อออกมากผิดปกติตอนกลางคืน" data-score="1" class="mt-0.5"> <span>เหงื่อออกมากผิดปกติตอนกลางคืน ใน 1 เดือนที่ผ่านมา <strong class="text-brand-700">(+1 คะแนน)</strong></span></label>
+        </div>
+      </section>
+
+      <!-- 16. มะเร็งเต้านม (เฉพาะผู้หญิง) -->
+      <section id="card_breast" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>16. การคัดกรองมะเร็งเต้านม (เฉพาะผู้หญิง)</span>
+          <span id="badge_breast" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <div class="divide-y divide-dashed divide-slate-200 text-sm sm:text-base">
+          <div class="py-3 first:pt-0">
+            <span class="block font-semibold text-slate-800 mb-2">1. ในช่วง 1 เดือนที่ผ่านมา ท่านเคยตรวจเต้านมด้วยตนเองหรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="breast_self" value="ไม่เคย"> <span>ไม่เคย</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="breast_self" value="เคย"> <span>เคย</span></label>
+            </div>
+          </div>
+          <div class="py-3 pb-0">
+            <span class="block font-semibold text-slate-800 mb-2">2. พบก้อนที่เต้านมหรือไม่</span>
+            <div class="flex gap-6">
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="breast_lump" value="ไม่มี"> <span>ไม่มี</span></label>
+              <label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="breast_lump" value="มี"> <span>มี (ส่งต่อตรวจวินิจฉัย)</span></label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 17. การคัดกรองภาวะหกล้ม : Timed Up and Go Test (TUGT) -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
+          <span>17. การคัดกรองภาวะหกล้ม : Timed Up and Go Test (TUGT)</span>
+          <span id="badge_tugt" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
+        </h2>
+
+        <!-- ข้อแนะนำและวิธีการประเมิน -->
+        <div class="bg-brand-50 border-l-4 border-brand-600 p-3.5 rounded-r-xl mb-4 text-xs sm:text-sm space-y-1.5 text-slate-700">
+          <p><strong class="text-brand-800">ข้อแนะนำ:</strong> การคัดกรองภาวะหกล้มด้วย TUGT เป็นการทดสอบด้วยการเดินตามวิธีที่กำหนด โดยสังเกตท่าเดิน และจับเวลาที่ใช้ในการเดิน</p>
+          <p><strong class="text-brand-800">วิธีการประเมิน:</strong> ให้ผู้สูงอายุลุกขึ้นจากเก้าอี้ที่มีที่ท้าวแขน เดินเป็นเส้นตรงระยะทาง 3 เมตร หมุนตัวและเดินกลับมานั่งที่เดิม</p>
+        </div>
+
+        <!-- แผนภาพประกอบการทดสอบ TUGT ระยะ 3 เมตร -->
+        <div class="bg-slate-50 rounded-xl p-3 sm:p-4 border border-slate-200 mb-4 overflow-hidden">
+          <svg viewBox="0 0 560 170" class="w-full max-w-lg mx-auto h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="แผนภาพการทดสอบ Timed Up and Go Test ระยะ 3 เมตร">
+            <defs>
+              <marker id="tugtArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e" />
+              </marker>
+            </defs>
+
+            <!-- เส้นแบ่งระยะเริ่มต้นและระยะ 3 เมตร -->
+            <line x1="145" y1="22" x2="145" y2="142" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />
+            <line x1="425" y1="22" x2="425" y2="142" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3" />
+
+            <!-- รูปเก้าอี้และผู้สูงอายุนั่ง -->
+            <g stroke="#334155" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <!-- เก้าอี้ -->
+              <path d="M 28 54 L 28 96 M 28 78 L 54 78 L 54 96" />
+              <!-- คนนั่ง -->
+              <circle cx="42" cy="46" r="6" fill="#334155" stroke="none" />
+              <path d="M 41 53 L 39 73 L 58 73 L 61 94" />
+              <path d="M 40 60 L 52 67" />
+              <!-- คนยืน -->
+              <circle cx="88" cy="34" r="6" fill="#0f766e" stroke="none" />
+              <path d="M 88 41 L 88 68 L 83 94 M 88 68 L 93 94 M 88 48 L 96 63" stroke="#0f766e" />
+            </g>
+
+            <!-- ข้อความฝั่งซ้าย -->
+            <text x="64" y="114" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">ผู้ป่วยนั่งแล้วลุกขึ้นยืน</text>
+            <text x="64" y="156" text-anchor="middle" font-size="11" font-weight="600" fill="#0f766e">กลับมานั่งเก้าอี้อีกครั้ง</text>
+
+            <!-- เส้นทางเดินไป 3 เมตร -> เลี้ยวกลับ -> เดินกลับ 3 เมตร -->
+            <line x1="108" y1="62" x2="422" y2="62" stroke="#0f766e" stroke-width="2.8" marker-end="url(#tugtArrow)" />
+            <path d="M 425 62 L 465 62 A 34 34 0 0 1 465 130 L 428 130" fill="none" stroke="#0f766e" stroke-width="2.8" marker-end="url(#tugtArrow)" />
+            <line x1="425" y1="130" x2="110" y2="130" stroke="#0f766e" stroke-width="2.8" marker-end="url(#tugtArrow)" />
+
+            <!-- ป้ายกำกับระยะทาง -->
+            <text x="285" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">เดินไประยะ 3 เมตร</text>
+            <text x="488" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">เลี้ยวกลับ</text>
+            <text x="285" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">เดินกลับระยะ 3 เมตร</text>
+          </svg>
+        </div>
+
+        <!-- กล่องนาฬิกาจับเวลา -->
+        <div class="bg-slate-50 rounded-2xl p-4 sm:p-5 border border-slate-200 mb-4 text-center">
+          <div class="text-xs sm:text-sm font-semibold text-slate-500 mb-1">จับเวลาทดสอบ TUGT</div>
+          <div id="tugtDisplay" class="text-4xl sm:text-5xl font-bold tracking-wider text-slate-900 tabular-nums my-2">00:00.0</div>
+
+          <div class="flex flex-wrap justify-center gap-3 mt-4">
+            <button type="button" id="tugtToggleBtn" onclick="toggleTugtTimer()" class="min-w-[155px] px-5 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-bold text-base shadow-sm transition">
+              ▶ เริ่มจับเวลา
+            </button>
+            <button type="button" id="tugtResetBtn" onclick="resetTugtTimer()" class="px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 active:scale-95 text-slate-700 font-semibold text-base transition">
+              รีเซ็ตเวลา
+            </button>
+          </div>
+
+          <!-- ช่องกรอก/แสดงผลเวลา นาที และ วินาที -->
+          <div class="mt-5 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-sm sm:text-base">
+            <span class="font-semibold text-slate-700">จับเวลาได้:</span>
+            <div class="inline-flex items-center gap-1.5">
+              <input type="number" id="tugt_min" min="0" max="59" placeholder="0" class="w-20 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <span class="text-slate-600 font-medium">นาที</span>
+            </div>
+            <div class="inline-flex items-center gap-1.5">
+              <input type="number" id="tugt_sec" min="0" max="59.9" step="0.1" placeholder="0.0" class="w-24 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-center font-bold text-base focus:outline-none focus:ring-2 focus:ring-brand-600">
+              <span class="text-slate-600 font-medium">วินาที</span>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">* เมื่อกด “หยุดเวลา” ระบบจะกรอกเวลาและเลือกผลประเมินให้อัตโนมัติ หรือพิมพ์กรอกเองได้</p>
+        </div>
+
+        <!-- ตัวเลือกสรุปผลการประเมิน TUGT -->
+        <div class="mb-4">
+          <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2.5">ผลการประเมิน TUGT</span>
+          <div class="flex flex-wrap gap-4 sm:gap-6 text-sm sm:text-base">
+            <label class="inline-flex items-center gap-2 cursor-pointer px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-brand-50">
+              <input type="radio" name="tugt_status" value="< 30 วินาที">
+              <span class="font-medium">&lt; 30 วินาที</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-rose-50">
+              <input type="radio" name="tugt_status" value="≥ 30 วินาที">
+              <span class="font-medium">≥ 30 วินาที</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-rose-50">
+              <input type="radio" name="tugt_status" value="เดินไม่ได้">
+              <span class="font-medium">เดินไม่ได้</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- เกณฑ์การพิจารณา แนวทางปฏิบัติ และข้อควรระวัง -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <div class="font-bold text-slate-800 mb-1">การพิจารณา</div>
+            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+              <li>ปกติผู้สูงอายุควรใช้เวลาน้อยกว่า 10 วินาที</li>
+              <li>ถ้าใช้เวลา <strong class="text-rose-700">“≥ 30 วินาที”</strong> แสดงว่า <strong>มีความเสี่ยงต่อภาวะหกล้ม</strong></li>
+            </ul>
+          </div>
+          <div class="bg-amber-50 rounded-xl p-3.5 border border-amber-200">
+            <div class="font-bold text-amber-900 mb-1">แนวทางการปฏิบัติ &amp; ข้อควรระวัง</div>
+            <ul class="list-disc pl-4 space-y-1 text-amber-900/90">
+              <li>ให้แจ้งผลและแนะนำความรู้ “การป้องกันภาวะหกล้ม”</li>
+              <li>ผู้สูงอายุมีโอกาสหกล้มมากกว่าวัยอื่น ผู้ทดสอบจึงควรระมัดระวังขณะทำการทดสอบ</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- สรุปผลและปุ่มบันทึก -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-md border-2 border-brand-600">
+        <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-3">
+          สรุปความผิดปกติ / รายการส่งต่อ
+        </h2>
+        <div id="referral_box" class="text-sm sm:text-base mb-5">
+          <span class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800">ยังไม่พบรายการผิดปกติ/ส่งต่อ</span>
+        </div>
+
+        <button type="submit" id="submitBtn" class="w-full py-3.5 px-6 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold text-lg shadow-sm transition disabled:bg-slate-400 disabled:cursor-not-allowed">
+          บันทึกข้อมูลลง Google Sheets
+        </button>
+      </section>
+    </form>
+  </div>
+
+  <!-- กล่องข้อความแจ้งเตือน (ใช้แทน alert()) -->
+  <div id="messageModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center p-4 z-50" onclick="closeMessageModal()">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center" onclick="event.stopPropagation()">
+      <h3 id="msgTitle" class="text-lg font-bold text-slate-900 mb-2">แจ้งเตือน</h3>
+      <p id="msgBody" class="text-sm sm:text-base text-slate-600 mb-5"></p>
+      <button type="button" onclick="closeMessageModal()" class="w-full py-2.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold transition">
+        ตกลง
+      </button>
     </div>
   </div>
-</div>
 
-<div id="toast" class="toast hidden"></div>
+  <!-- แถบแจ้งเตือนด้านล่าง (Toast) -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl z-50 hidden text-sm sm:text-base font-medium text-center max-w-[90vw]"></div>
 
-<script>
-  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxxdO8g8y1JS9l8BOsEIWUOr2iOA4OpqwRUDnAYzvt2QercXkq1AsOAdhPxHUXGGXkW/exec';
+  <script>
+    // =========================================================================
+    // 1. ตั้งค่า URL ของ Google Apps Script Web App
+    // =========================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxxdO8g8y1JS9l8BOsEIWUOr2iOA4OpqwRUDnAYzvt2QercXkq1AsOAdhPxHUXGGXkW/exec';
 
-  const ADL_ITEMS = [
-    { id: 'adl1', q: '1. กินอาหาร เมื่อเตรียมสำรับไว้ให้ต่อหน้า', opts: [[0,'ทำไม่ได้ (0)'], [1,'ทำเองได้บ้างแต่ต้องมีคนช่วย (1)'], [2,'ทำได้เอง (2)']] },
-    { id: 'adl2', q: '2. ล้างหน้า หวีผม แปรงฟัน โกนหนวด (1-2 วันที่ผ่านมา)', opts: [[0,'ต้องการความช่วยเหลือ (0)'], [1,'ทำได้เอง (1)']] },
-    { id: 'adl3', q: '3. ลุกนั่งจากที่นอน หรือจากเตียงไปยังเก้าอี้', opts: [[0,'ทำไม่ได้ (0)'], [1,'ต้องการความช่วยเหลืออย่างมาก (1)'], [2,'ต้องการความช่วยเหลือบ้าง (2)'], [3,'ทำได้เอง (3)']] },
-    { id: 'adl4', q: '4. การใช้ห้องน้ำห้องส้วม', opts: [[0,'ช่วยตัวเองไม่ได้ (0)'], [1,'ทำเองได้บ้าง (1)'], [2,'ช่วยเหลือตัวเองได้ดี (2)']] },
-    { id: 'adl5', q: '5. การเคลื่อนที่ภายในห้องหรือบ้าน', opts: [[0,'เคลื่อนที่ไปไหนไม่ได้ (0)'], [1,'ต้องใช้รถเข็นแต่ไม่ต้องช่วย (1)'], [2,'เดินได้ต้องมีคนช่วยพยุง (2)'], [3,'เดินได้เอง (3)']] },
-    { id: 'adl6', q: '6. การสวมใส่เสื้อผ้า', opts: [[0,'ต้องมีคนสวมใส่ให้ (0)'], [1,'ช่วยตัวเองได้ประมาณครึ่งหนึ่ง ที่เหลือต้องช่วย (1)'], [2,'ช่วยตัวเองได้ดี (2)']] },
-    { id: 'adl7', q: '7. การขึ้นลงบันได 1 ชั้น', opts: [[0,'ไม่สามารถทำได้ (0)'], [1,'ต้องการคนช่วย (1)'], [2,'ขึ้นลงได้เอง (ถ้าใช้เครื่องช่วยต้องเอาขึ้นลงได้ด้วย) (2)']] },
-    { id: 'adl8', q: '8. การอาบน้ำ', opts: [[0,'ต้องมีคนช่วยหรือทำให้ (0)'], [1,'อาบน้ำเองได้ (1)']] },
-    { id: 'adl9', q: '9. การกลั้นการถ่ายอุจจาระในระยะ 1 สัปดาห์ที่ผ่านมา', opts: [[0,'กลั้นไม่ได้ (0)'], [1,'กลั้นไม่ได้บางครั้ง น้อยกว่า 1 ครั้ง/สัปดาห์ (1)'], [2,'กลั้นได้ปกติ (2)']] },
-    { id: 'adl10', q: '10. การกลั้นปัสสาวะในระยะ 1 สัปดาห์ที่ผ่านมา', opts: [[0,'กลั้นไม่ได้ (0)'], [1,'กลั้นไม่ได้บางครั้ง น้อยกว่า 1 ครั้ง/สัปดาห์ (1)'], [2,'กลั้นได้ปกติ (2)']] }
-  ];
+    // =========================================================================
+    // 2. ข้อมูลแบบประเมิน Barthel ADL ครบ 10 ข้อ ตามมาตรฐานกรมอนามัย (เต็ม 20 คะแนน)
+    // =========================================================================
+    const ADL_ITEMS = [
+      { id: 'adl1', q: '1. กินอาหาร เมื่อเตรียมสำรับไว้ให้ต่อหน้า', opts: [[0, 'ทำไม่ได้ (0)'], [1, 'ทำเองได้บ้างแต่ต้องมีคนช่วย (1)'], [2, 'ทำได้เอง (2)']] },
+      { id: 'adl2', q: '2. ล้างหน้า หวีผม แปรงฟัน โกนหนวด (1-2 วันที่ผ่านมา)', opts: [[0, 'ต้องการความช่วยเหลือ (0)'], [1, 'ทำได้เอง (1)']] },
+      { id: 'adl3', q: '3. ลุกนั่งจากที่นอน หรือจากเตียงไปยังเก้าอี้', opts: [[0, 'ทำไม่ได้ (0)'], [1, 'ต้องการความช่วยเหลืออย่างมาก (1)'], [2, 'ต้องการความช่วยเหลือบ้าง (2)'], [3, 'ทำได้เอง (3)']] },
+      { id: 'adl4', q: '4. การใช้ห้องน้ำห้องส้วม', opts: [[0, 'ช่วยตัวเองไม่ได้ (0)'], [1, 'ทำเองได้บ้าง (1)'], [2, 'ช่วยเหลือตัวเองได้ดี (2)']] },
+      { id: 'adl5', q: '5. การเคลื่อนที่ภายในห้องหรือบ้าน', opts: [[0, 'เคลื่อนที่ไปไหนไม่ได้ (0)'], [1, 'ต้องใช้รถเข็นแต่ไม่ต้องช่วย (1)'], [2, 'เดินได้ต้องมีคนช่วยพยุง (2)'], [3, 'เดินได้เอง (3)']] },
+      { id: 'adl6', q: '6. การสวมใส่เสื้อผ้า', opts: [[0, 'ต้องมีคนสวมใส่ให้ (0)'], [1, 'ช่วยตัวเองได้ประมาณครึ่งหนึ่ง ที่เหลือต้องช่วย (1)'], [2, 'ช่วยตัวเองได้ดี (2)']] },
+      { id: 'adl7', q: '7. การขึ้นลงบันได 1 ชั้น', opts: [[0, 'ไม่สามารถทำได้ (0)'], [1, 'ต้องการคนช่วย (1)'], [2, 'ขึ้นลงได้เอง (ถ้าใช้เครื่องช่วยต้องเอาขึ้นลงได้ด้วย) (2)']] },
+      { id: 'adl8', q: '8. การอาบน้ำ', opts: [[0, 'ต้องมีคนช่วยหรือทำให้ (0)'], [1, 'อาบน้ำเองได้ (1)']] },
+      { id: 'adl9', q: '9. การกลั้นการถ่ายอุจจาระในระยะ 1 สัปดาห์ที่ผ่านมา', opts: [[0, 'กลั้นไม่ได้ (0)'], [1, 'กลั้นไม่ได้บางครั้ง น้อยกว่า 1 ครั้ง/สัปดาห์ (1)'], [2, 'กลั้นได้ปกติ (2)']] },
+      { id: 'adl10', q: '10. การกลั้นปัสสาวะในระยะ 1 สัปดาห์ที่ผ่านมา', opts: [[0, 'กลั้นไม่ได้ (0)'], [1, 'กลั้นไม่ได้บางครั้ง น้อยกว่า 1 ครั้ง/สัปดาห์ (1)'], [2, 'กลั้นได้ปกติ (2)']] }
+    ];
 
-  const adlContainer = document.getElementById('adl_container');
-  ADL_ITEMS.forEach(item => {
-    const div = document.createElement('div');
-    div.className = 'q-row';
-    let html = `<label class="title">${item.q}</label><div class="opt-group">`;
-    item.opts.forEach(([score, label]) => {
-      html += `<label><input type="radio" name="${item.id}" value="${score}"> ${label}</label>`;
-    });
-    html += '</div>';
-    div.innerHTML = html;
-    adlContainer.appendChild(div);
-  });
-
-  function createAmslerSVG() {
-    let lines = '';
-    for (let i = 0; i <= 20; i++) {
-      const p = i * 10;
-      lines += `<line x1="${p}" y1="0" x2="${p}" y2="200" stroke="#000" stroke-width="0.7"/>`;
-      lines += `<line x1="0" y1="${p}" x2="200" y2="${p}" stroke="#000" stroke-width="0.7"/>`;
+    /** สร้างรายการคำถาม Barthel ADL ลงในหน้าเว็บ */
+    function renderADL() {
+      const adlContainer = document.getElementById('adl_container');
+      ADL_ITEMS.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = index === 0 ? 'pb-3' : (index === ADL_ITEMS.length - 1 ? 'pt-3' : 'py-3');
+        let html = `<span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2">${item.q}</span><div class="flex flex-wrap gap-x-5 gap-y-2 text-sm sm:text-base">`;
+        item.opts.forEach(([score, label]) => {
+          html += `<label class="inline-flex items-center gap-2 cursor-pointer"><input type="radio" name="${item.id}" value="${score}"> <span>${label}</span></label>`;
+        });
+        html += '</div>';
+        div.innerHTML = html;
+        adlContainer.appendChild(div);
+      });
     }
-    return `<svg class="amsler-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-      <rect width="200" height="200" fill="#fff"/>${lines}
-      <circle cx="100" cy="100" r="3.5" fill="#000"/>
-    </svg>`;
-  }
-  document.getElementById('amslerThumb').innerHTML = createAmslerSVG();
-  document.getElementById('amslerFull').innerHTML = createAmslerSVG();
-  function openAmslerModal() { document.getElementById('amslerModal').classList.remove('hidden'); }
-  function closeAmslerModal() { document.getElementById('amslerModal').classList.add('hidden'); }
 
-  // Mini-Cog Canvas
-  const canvas = document.getElementById('clockCanvas');
-  const ctx = canvas.getContext('2d');
-  let drawing = false;
+    // =========================================================================
+    // 3. ระบบจับเวลาทดสอบการเดิน (TUGT Stopwatch)
+    // =========================================================================
+    let tugtRunning = false;
+    let tugtStartTime = 0;
+    let tugtElapsedMs = 0;
+    let tugtInterval = null;
 
-  function drawClockBase() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.beginPath();
-    ctx.arc(140, 140, 118, 0, Math.PI * 2);
-    ctx.strokeStyle = '#94a3b8';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(140, 140, 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#64748b';
-    ctx.fill();
-  }
-  function clearClock() { drawClockBase(); }
-  drawClockBase();
+    /** จัดรูปแบบมิลลิวินาทีเป็น MM:SS.d */
+    function formatTugtClock(ms) {
+      const totalTenths = Math.floor(Math.max(0, ms) / 100);
+      const tenths = totalTenths % 10;
+      const totalSecs = Math.floor(totalTenths / 10);
+      const secs = totalSecs % 60;
+      const mins = Math.floor(totalSecs / 60);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+    }
 
-  function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    const pt = e.touches ? e.touches[0] : e;
-    return {
-      x: (pt.clientX - rect.left) * (canvas.width / rect.width),
-      y: (pt.clientY - rect.top) * (canvas.height / rect.height)
+    /** เริ่มหรือหยุดนาฬิกาจับเวลา TUGT */
+    function toggleTugtTimer() {
+      const btn = document.getElementById('tugtToggleBtn');
+      if (!tugtRunning) {
+        // เริ่มจับเวลา (ต่อจากเวลาที่ค้างไว้ หรือเริ่มใหม่จาก 0)
+        tugtRunning = true;
+        tugtStartTime = performance.now() - tugtElapsedMs;
+        btn.textContent = '⏹ หยุดเวลา';
+        btn.className = 'min-w-[155px] px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold text-base shadow-sm transition';
+
+        tugtInterval = setInterval(() => {
+          tugtElapsedMs = performance.now() - tugtStartTime;
+          document.getElementById('tugtDisplay').textContent = formatTugtClock(tugtElapsedMs);
+        }, 50);
+      } else {
+        // หยุดเวลาและบันทึกค่าลงช่อง นาที/วินาที พร้อมเลือกเกณฑ์ให้อัตโนมัติ
+        tugtRunning = false;
+        clearInterval(tugtInterval);
+        tugtInterval = null;
+        tugtElapsedMs = performance.now() - tugtStartTime;
+        document.getElementById('tugtDisplay').textContent = formatTugtClock(tugtElapsedMs);
+
+        btn.textContent = '▶ เริ่มจับเวลา';
+        btn.className = 'min-w-[155px] px-5 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-bold text-base shadow-sm transition';
+
+        const totalSec = tugtElapsedMs / 1000;
+        const mins = Math.floor(totalSec / 60);
+        const secs = Number((totalSec % 60).toFixed(1));
+        document.getElementById('tugt_min').value = mins;
+        document.getElementById('tugt_sec').value = secs;
+
+        // เลือกตัวเลือก < 30 วินาที หรือ ≥ 30 วินาที อัตโนมัติ
+        const targetStatus = totalSec >= 30 ? '≥ 30 วินาที' : '< 30 วินาที';
+        const radio = document.querySelector(`input[name="tugt_status"][value="${targetStatus}"]`);
+        if (radio) radio.checked = true;
+        updateAll();
+      }
+    }
+
+    /** รีเซ็ตนาฬิกาจับเวลาและค่าช่องกรอก TUGT */
+    function resetTugtTimer() {
+      tugtRunning = false;
+      if (tugtInterval) {
+        clearInterval(tugtInterval);
+        tugtInterval = null;
+      }
+      tugtElapsedMs = 0;
+      document.getElementById('tugtDisplay').textContent = '00:00.0';
+      document.getElementById('tugt_min').value = '';
+      document.getElementById('tugt_sec').value = '';
+
+      const btn = document.getElementById('tugtToggleBtn');
+      btn.textContent = '▶ เริ่มจับเวลา';
+      btn.className = 'min-w-[155px] px-5 py-3 rounded-xl bg-brand-700 hover:bg-brand-800 active:scale-95 text-white font-bold text-base shadow-sm transition';
+
+      document.querySelectorAll('input[name="tugt_status"]').forEach(r => { r.checked = false; });
+      updateAll();
+    }
+
+    /** อัปเดตผล TUGT เมื่อผู้ใช้กรอกเวลา นาที/วินาที ด้วยตนเอง */
+    function handleTugtManualInput() {
+      const mRaw = val('tugt_min');
+      const sRaw = val('tugt_sec');
+      if (mRaw === '' && sRaw === '') {
+        if (!tugtRunning) {
+          tugtElapsedMs = 0;
+          document.getElementById('tugtDisplay').textContent = '00:00.0';
+        }
+        return;
+      }
+      const m = Math.max(0, parseFloat(mRaw) || 0);
+      const s = Math.max(0, parseFloat(sRaw) || 0);
+      const totalSec = m * 60 + s;
+      if (!tugtRunning) {
+        tugtElapsedMs = totalSec * 1000;
+        document.getElementById('tugtDisplay').textContent = formatTugtClock(tugtElapsedMs);
+      }
+      const targetStatus = totalSec >= 30 ? '≥ 30 วินาที' : '< 30 วินาที';
+      const radio = document.querySelector(`input[name="tugt_status"][value="${targetStatus}"]`);
+      if (radio) radio.checked = true;
+    }
+
+    // =========================================================================
+    // 4. ระบบกล่องแจ้งเตือนและ Toast (ใช้แทน alert())
+    // =========================================================================
+    function showMessageModal(title, message) {
+      document.getElementById('msgTitle').textContent = title;
+      document.getElementById('msgBody').textContent = message;
+      const modal = document.getElementById('messageModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMessageModal() {
+      const modal = document.getElementById('messageModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg, ms = 3500) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), ms);
+    }
+
+    // =========================================================================
+    // 5. พื้นที่วาดนาฬิกาแบบทัชสกรีน (Mini-Cog Responsive Canvas)
+    // =========================================================================
+    const canvas = document.getElementById('clockCanvas');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+    let strokes = []; // เก็บเส้นที่วาดเป็นพิกัดสัดส่วน (0..1) เพื่อให้วาดใหม่ได้ตอนเปลี่ยนขนาดจอ
+    let currentStroke = null;
+    let showClockNumbers = true; // แสดงตัวเลข 1-12 บนหน้าปัดนาฬิกาเป็นค่าเริ่มต้น
+
+    /** ปรับขนาดความละเอียด Canvas ตามขนาดกล่องจริง */
+    function resizeClockCanvas() {
+      const container = document.getElementById('clockContainer');
+      const size = Math.max(200, Math.floor(container.clientWidth));
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawClock(size);
+    }
+
+    /** สลับการแสดง/ซ่อนตัวเลข 1-12 บนหน้าปัดนาฬิกา */
+    function toggleClockNumbers() {
+      showClockNumbers = !showClockNumbers;
+      const btn = document.getElementById('toggleClockNumBtn');
+      btn.textContent = showClockNumbers ? 'ซ่อนตัวเลขบนหน้าปัด' : 'แสดงตัวเลข 1-12';
+      redrawClock();
+    }
+
+    /** วาดกรอบวงกลมหน้าปัด ตัวเลข 1-12 และเส้นทั้งหมดที่ผู้สูงอายุวาด */
+    function redrawClock(size) {
+      const s = size || canvas.clientWidth || 280;
+      const cx = s / 2;
+      const cy = s / 2;
+
+      ctx.clearRect(0, 0, s, s);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, s, s);
+
+      // วาดกรอบวงกลมหน้าปัดนาฬิกา
+      ctx.beginPath();
+      ctx.arc(cx, cy, s * 0.44, 0, Math.PI * 2);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      if (showClockNumbers) {
+        // วงกลมขอบในบางๆ เหมือนต้นฉบับ
+        ctx.beginPath();
+        ctx.arc(cx, cy, s * 0.422, 0, Math.PI * 2);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // วาดตัวเลข 1 ถึง 12 รอบหน้าปัด
+        const rNum = s * 0.352;
+        ctx.fillStyle = '#334155';
+        ctx.font = `600 ${Math.round(s * 0.068)}px "Chakra Petch", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let n = 1; n <= 12; n++) {
+          const angle = (n * 30 - 90) * (Math.PI / 180);
+          const nx = cx + Math.cos(angle) * rNum;
+          const ny = cy + Math.sin(angle) * rNum;
+          ctx.fillText(String(n), nx, ny);
+        }
+
+        // วาดจุดแบ่งนาทีด้านในตัวเลข
+        const rDot = s * 0.275;
+        for (let m = 0; m < 60; m++) {
+          const angle = (m * 6 - 90) * (Math.PI / 180);
+          const dx = cx + Math.cos(angle) * rDot;
+          const dy = cy + Math.sin(angle) * rDot;
+          ctx.beginPath();
+          ctx.arc(dx, dy, m % 5 === 0 ? 1.8 : 0.9, 0, Math.PI * 2);
+          ctx.fillStyle = m % 5 === 0 ? '#64748b' : '#94a3b8';
+          ctx.fill();
+        }
+      }
+
+      // จุดกึ่งกลางนาฬิกา
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#334155';
+      ctx.fill();
+
+      // วาดเส้นทั้งหมดที่บันทึกไว้
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      strokes.forEach(stroke => {
+        if (stroke.length === 0) return;
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x * s, stroke[0].y * s);
+        for (let i = 1; i < stroke.length; i++) {
+          ctx.lineTo(stroke[i].x * s, stroke[i].y * s);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function clearClock() {
+      strokes = [];
+      redrawClock();
+    }
+
+    function getCanvasNormPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return {
+        x: (pt.clientX - rect.left) / rect.width,
+        y: (pt.clientY - rect.top) / rect.height
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      const p = getCanvasNormPos(e);
+      currentStroke = [p];
+      strokes.push(currentStroke);
+      const s = canvas.clientWidth;
+      ctx.beginPath();
+      ctx.moveTo(p.x * s, p.y * s);
+    }
+
+    function moveDraw(e) {
+      if (!drawing || !currentStroke) return;
+      e.preventDefault();
+      const p = getCanvasNormPos(e);
+      currentStroke.push(p);
+      const s = canvas.clientWidth;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineTo(p.x * s, p.y * s);
+      ctx.stroke();
+    }
+
+    function endDraw() {
+      drawing = false;
+      currentStroke = null;
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+    window.addEventListener('resize', resizeClockCanvas);
+
+    // =========================================================================
+    // 6. ฟังก์ชันช่วยอ่านค่าและเปลี่ยนสี Badge
+    // =========================================================================
+    const val = (id) => document.getElementById(id).value.trim();
+    const radioEl = (name) => document.querySelector(`input[name="${name}"]:checked`);
+    const radioVal = (name) => (radioEl(name) ? radioEl(name).value : '');
+
+    const BADGE_CLASSES = {
+      ok: 'px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800',
+      warn: 'px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-900',
+      danger: 'px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-rose-100 text-rose-800',
+      neutral: 'px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600'
     };
-  }
-  function startDraw(e) {
-    e.preventDefault();
-    drawing = true;
-    const p = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(p.x, p.y);
-  }
-  function moveDraw(e) {
-    if (!drawing) return;
-    e.preventDefault();
-    const p = getPos(e);
-    ctx.lineTo(p.x, p.y);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 3;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke();
-  }
-  function endDraw() { drawing = false; }
 
-  canvas.addEventListener('mousedown', startDraw);
-  canvas.addEventListener('mousemove', moveDraw);
-  window.addEventListener('mouseup', endDraw);
-  canvas.addEventListener('touchstart', startDraw, { passive: false });
-  canvas.addEventListener('touchmove', moveDraw, { passive: false });
-  canvas.addEventListener('touchend', endDraw);
-
-  const val = (id) => document.getElementById(id).value.trim();
-  const radioEl = (name) => document.querySelector(`input[name="${name}"]:checked`);
-  const radioVal = (name) => (radioEl(name) ? radioEl(name).value : '');
-  const setBadge = (id, text, type) => {
-    const el = document.getElementById(id);
-    el.textContent = text;
-    el.className = `badge badge-${type}`;
-  };
-
-  document.getElementById('screen_date').value = new Date().toISOString().split('T')[0];
-
-  // เลือกกลุ่มหกล้มอัตโนมัติเมื่อกรอกอายุ (ไม่บังคับทับหากเลือกติดเตียงไว้)
-  document.getElementById('age').addEventListener('input', () => {
-    const ageNum = parseInt(val('age'), 10);
-    if (!isNaN(ageNum) && radioVal('fall_group') !== 'ผู้ป่วยติดเตียง เดินไม่ได้') {
-      const targetGroup = ageNum >= 70 ? '70 ปีขึ้นไป' : '60-69 ปี';
-      const r = document.querySelector(`input[name="fall_group"][value="${targetGroup}"]`);
-      if (r) r.checked = true;
-    }
-  });
-
-  let computed = {};
-
-  function updateAll() {
-    const referrals = [];
-
-    // เพศ -> แสดง/ซ่อนข้อ 17
-    const gender = radioVal('gender');
-    document.getElementById('card_breast').classList.toggle('hidden', gender !== 'หญิง');
-
-    // BMI
-    const w = parseFloat(val('weight'));
-    const h = parseFloat(val('height'));
-    let bmiStr = '';
-    if (w > 0 && h > 0) {
-      bmiStr = (w / Math.pow(h / 100, 2)).toFixed(2);
-    }
-    document.getElementById('bmi').value = bmiStr;
-
-    // 1. เบาหวาน
-    document.getElementById('dm_treat_box').classList.toggle('hidden', !document.getElementById('dm_treated').checked);
-    const dtx = parseFloat(val('dm_dtx'));
-    let dmRes = '';
-    if (!isNaN(dtx)) {
-      if (dtx < 100) { dmRes = 'ปกติ (<100)'; setBadge('badge_dm', dmRes, 'ok'); }
-      else if (dtx <= 125) { dmRes = 'เสี่ยง (100-125)'; setBadge('badge_dm', dmRes, 'warn'); referrals.push('เบาหวาน: กลุ่มเสี่ยง (DTX ' + dtx + ')'); }
-      else { dmRes = 'สงสัยเบาหวาน (≥126)'; setBadge('badge_dm', dmRes, 'danger'); referrals.push('เบาหวาน: สงสัยเบาหวาน (DTX ' + dtx + ')'); }
-    } else {
-      setBadge('badge_dm', 'รอข้อมูล', 'neutral');
+    function setBadge(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = BADGE_CLASSES[type] || BADGE_CLASSES.neutral;
     }
 
-    // 2. ความดันโลหิตสูง
-    document.getElementById('ht_treat_box').classList.toggle('hidden', !document.getElementById('ht_treated').checked);
-    const sbp1 = parseFloat(val('sbp1')), dbp1 = parseFloat(val('dbp1'));
-    const sbp2 = parseFloat(val('sbp2')), dbp2 = parseFloat(val('dbp2'));
-    let avgSbp = null, avgDbp = null;
-    if (!isNaN(sbp1) && !isNaN(sbp2)) avgSbp = Math.round((sbp1 + sbp2) / 2);
-    else if (!isNaN(sbp1)) avgSbp = sbp1;
-    else if (!isNaN(sbp2)) avgSbp = sbp2;
+    // =========================================================================
+    // 7. คำนวณและแปลผลแบบเรียลไทม์ทุกหมวด
+    // =========================================================================
+    let computed = {};
 
-    if (!isNaN(dbp1) && !isNaN(dbp2)) avgDbp = Math.round((dbp1 + dbp2) / 2);
-    else if (!isNaN(dbp1)) avgDbp = dbp1;
-    else if (!isNaN(dbp2)) avgDbp = dbp2;
+    function updateAll() {
+      const referrals = [];
 
-    let htAvgStr = '', htRes = '';
-    if (avgSbp !== null && avgDbp !== null) {
-      htAvgStr = `${avgSbp}/${avgDbp}`;
-      if (avgSbp >= 140 || avgDbp >= 90) {
-        htRes = 'ผิดปกติ (≥140/90) ส่งต่อเจ้าหน้าที่';
-        setBadge('badge_ht', htRes, 'danger');
-        referrals.push(`ความดันโลหิตสูง: ผิดปกติ (${htAvgStr})`);
+      // แสดง/ซ่อน ข้อ 16 มะเร็งเต้านมเฉพาะเพศหญิง
+      const gender = radioVal('gender');
+      document.getElementById('card_breast').classList.toggle('hidden', gender !== 'หญิง');
+
+      // คำนวณ BMI
+      const w = parseFloat(val('weight'));
+      const h = parseFloat(val('height'));
+      let bmiStr = '';
+      if (w > 0 && h > 0) {
+        bmiStr = (w / Math.pow(h / 100, 2)).toFixed(2);
+      }
+      document.getElementById('bmi').value = bmiStr;
+
+      // 1. โรคเบาหวาน
+      document.getElementById('dm_treat_box').classList.toggle('hidden', !document.getElementById('dm_treated').checked);
+      const dtx = parseFloat(val('dm_dtx'));
+      let dmRes = '';
+      if (!isNaN(dtx)) {
+        if (dtx < 100) {
+          dmRes = 'ปกติ (<100)';
+          setBadge('badge_dm', dmRes, 'ok');
+        } else if (dtx <= 125) {
+          dmRes = 'เสี่ยง (100-125)';
+          setBadge('badge_dm', dmRes, 'warn');
+          referrals.push(`เบาหวาน: กลุ่มเสี่ยง (DTX ${dtx})`);
+        } else {
+          dmRes = 'สงสัยเบาหวาน (≥126)';
+          setBadge('badge_dm', dmRes, 'danger');
+          referrals.push(`เบาหวาน: สงสัยเบาหวาน (DTX ${dtx})`);
+        }
       } else {
-        htRes = 'ปกติ';
-        setBadge('badge_ht', 'ปกติ', 'ok');
+        setBadge('badge_dm', 'รอข้อมูล', 'neutral');
       }
-    } else {
-      setBadge('badge_ht', 'รอข้อมูล', 'neutral');
-    }
-    document.getElementById('ht_avg').value = htAvgStr;
 
-    // 3. บุหรี่
-    const smkEl = radioEl('smoke_status');
-    const isSmoker = smkEl && smkEl.dataset.smoker === '1';
-    document.getElementById('smoke_sub').classList.toggle('hidden', !isSmoker);
-    let smokeDetail = '', smokeCode = '';
-    if (smkEl) {
-      if (isSmoker) {
-        const q = radioEl('smoke_qty'), f = radioEl('smoke_first');
-        smokeDetail = [q ? q.value : '', f ? f.value : ''].filter(Boolean).join(', ');
-        smokeCode = [q ? q.dataset.code : '', f ? f.dataset.code : ''].filter(Boolean).join(', ');
-        setBadge('badge_smoke', `สูบบุหรี่ ${smokeCode ? '('+smokeCode+')' : ''}`, 'warn');
+      // 2. โรคความดันโลหิตสูง
+      document.getElementById('ht_treat_box').classList.toggle('hidden', !document.getElementById('ht_treated').checked);
+      const sbp1 = parseFloat(val('sbp1')), dbp1 = parseFloat(val('dbp1'));
+      const sbp2 = parseFloat(val('sbp2')), dbp2 = parseFloat(val('dbp2'));
+      let avgSbp = null, avgDbp = null;
+      if (!isNaN(sbp1) && !isNaN(sbp2)) avgSbp = Math.round((sbp1 + sbp2) / 2);
+      else if (!isNaN(sbp1)) avgSbp = sbp1;
+      else if (!isNaN(sbp2)) avgSbp = sbp2;
+
+      if (!isNaN(dbp1) && !isNaN(dbp2)) avgDbp = Math.round((dbp1 + dbp2) / 2);
+      else if (!isNaN(dbp1)) avgDbp = dbp1;
+      else if (!isNaN(dbp2)) avgDbp = dbp2;
+
+      let htAvgStr = '', htRes = '';
+      if (avgSbp !== null && avgDbp !== null) {
+        htAvgStr = `${avgSbp}/${avgDbp}`;
+        if (avgSbp >= 140 || avgDbp >= 90) {
+          htRes = 'ผิดปกติ (≥140/90) ส่งต่อเจ้าหน้าที่';
+          setBadge('badge_ht', htRes, 'danger');
+          referrals.push(`ความดันโลหิตสูง: ผิดปกติ (${htAvgStr})`);
+        } else {
+          htRes = 'ปกติ';
+          setBadge('badge_ht', 'ปกติ', 'ok');
+        }
       } else {
-        smokeCode = smkEl.dataset.code || '';
-        setBadge('badge_smoke', `ไม่สูบ (${smokeCode})`, 'ok');
+        setBadge('badge_ht', 'รอข้อมูล', 'neutral');
       }
-    } else {
-      setBadge('badge_smoke', 'รอข้อมูล', 'neutral');
-    }
+      document.getElementById('ht_avg').value = htAvgStr;
 
-    // 4. สุรา
-    const alcEl = radioEl('alcohol_status');
-    let alcCode = alcEl ? (alcEl.dataset.code || '') : '';
-    if (alcEl) {
-      if (alcCode === '1B600' || alcCode === '1B601') {
-        setBadge('badge_alcohol', `${alcEl.value} (${alcCode})`, 'ok');
-      } else if (alcEl.value === 'ไม่ทราบ') {
-        setBadge('badge_alcohol', `ไม่ทราบ (${alcCode})`, 'neutral');
+      // 3. บุหรี่
+      const smkEl = radioEl('smoke_status');
+      const isSmoker = smkEl && smkEl.dataset.smoker === '1';
+      document.getElementById('smoke_sub').classList.toggle('hidden', !isSmoker);
+      let smokeDetail = '', smokeCode = '';
+      if (smkEl) {
+        if (isSmoker) {
+          const q = radioEl('smoke_qty'), f = radioEl('smoke_first');
+          smokeDetail = [q ? q.value : '', f ? f.value : ''].filter(Boolean).join(', ');
+          smokeCode = [q ? q.dataset.code : '', f ? f.dataset.code : ''].filter(Boolean).join(', ');
+          setBadge('badge_smoke', `สูบบุหรี่ ${smokeCode ? '(' + smokeCode + ')' : ''}`, 'warn');
+        } else {
+          smokeCode = smkEl.dataset.code || '';
+          setBadge('badge_smoke', `ไม่สูบ (${smokeCode})`, 'ok');
+        }
       } else {
-        setBadge('badge_alcohol', `ดื่มสุรา-ประเมิน ASSIST (${alcCode})`, 'warn');
-        referrals.push('สุรา: ควรประเมินเพิ่มเติมด้วย ASSIST');
+        setBadge('badge_smoke', 'รอข้อมูล', 'neutral');
       }
-    } else {
-      setBadge('badge_alcohol', 'รอข้อมูล', 'neutral');
-    }
 
-    // 5. ภาวะซึมเศร้า (2Q)
-    const dq1 = radioVal('dep_q1'), dq2 = radioVal('dep_q2'), dq3 = radioVal('dep_q3');
-    const depEx = document.getElementById('dep_existing').checked;
-    let depRes = '', depCode = '';
-    if (dq1 || dq2 || dq3) {
-      if (dq1 === 'มี' || dq2 === 'มี' || dq3 === 'มี') {
-        depCode = '1B0281';
-        depRes = 'ผิดปกติ ส่งต่อประเมิน 9Q' + (depEx ? ' (คนไข้เดิม)' : '');
-        setBadge('badge_dep', `${depRes} [${depCode}]`, 'danger');
-        referrals.push('ภาวะซึมเศร้า: ผิดปกติ (ส่งต่อประเมิน 9Q/8Q)');
+      // 4. สุรา
+      const alcEl = radioEl('alcohol_status');
+      const alcCode = alcEl ? (alcEl.dataset.code || '') : '';
+      if (alcEl) {
+        if (alcCode === '1B600' || alcCode === '1B601') {
+          setBadge('badge_alcohol', `${alcEl.value} (${alcCode})`, 'ok');
+        } else if (alcEl.value === 'ไม่ทราบ') {
+          setBadge('badge_alcohol', `ไม่ทราบ (${alcCode})`, 'neutral');
+        } else {
+          setBadge('badge_alcohol', `ดื่มสุรา-ประเมิน ASSIST (${alcCode})`, 'warn');
+          referrals.push('สุรา: ควรประเมินเพิ่มเติมด้วย ASSIST');
+        }
       } else {
-        depCode = '1B0280';
-        depRes = 'ปกติ' + (depEx ? ' (คนไข้เดิม)' : '');
-        setBadge('badge_dep', `${depRes} [${depCode}]`, 'ok');
+        setBadge('badge_alcohol', 'รอข้อมูล', 'neutral');
       }
-    } else {
-      setBadge('badge_dep', 'รอข้อมูล', 'neutral');
-    }
 
-    // 6. การนอน
-    const sp1 = radioVal('sleep_prob'), sp2 = radioVal('sleep_daytime');
-    document.getElementById('sleep_sub').classList.toggle('hidden', sp1 !== 'มีปัญหา');
-    const sleepItems = [...document.querySelectorAll('input[name="sleep_item"]:checked')].map(el => el.value);
-    if (val('sleep_other')) sleepItems.push('อื่นๆ: ' + val('sleep_other'));
-    let sleepRes = '';
-    if (sp1 || sp2) {
-      if (sp1 === 'มีปัญหา' || sp2 === 'มีปัญหา') {
-        sleepRes = 'มีปัญหา (ควรส่งต่อแพทย์ตรวจวินิจฉัย)';
-        setBadge('badge_sleep', 'มีปัญหา-ส่งต่อแพทย์', 'danger');
-        referrals.push('ปัญหาการนอน: ส่งต่อแพทย์ตรวจวินิจฉัย');
+      // 5. ภาวะซึมเศร้า (2Q)
+      const dq1 = radioVal('dep_q1'), dq2 = radioVal('dep_q2'), dq3 = radioVal('dep_q3');
+      const depEx = document.getElementById('dep_existing').checked;
+      let depRes = '', depCode = '';
+      if (dq1 || dq2 || dq3) {
+        if (dq1 === 'มี' || dq2 === 'มี' || dq3 === 'มี') {
+          depCode = '1B0281';
+          depRes = 'ผิดปกติ ส่งต่อประเมิน 9Q' + (depEx ? ' (คนไข้เดิม)' : '');
+          setBadge('badge_dep', `${depRes} [${depCode}]`, 'danger');
+          referrals.push('ภาวะซึมเศร้า: ผิดปกติ (ส่งต่อประเมิน 9Q/8Q)');
+        } else {
+          depCode = '1B0280';
+          depRes = 'ปกติ' + (depEx ? ' (คนไข้เดิม)' : '');
+          setBadge('badge_dep', `${depRes} [${depCode}]`, 'ok');
+        }
       } else {
-        sleepRes = 'ปกติ';
-        setBadge('badge_sleep', 'ปกติ', 'ok');
+        setBadge('badge_dep', 'รอข้อมูล', 'neutral');
       }
-    } else {
-      setBadge('badge_sleep', 'รอข้อมูล', 'neutral');
-    }
 
-    // 7. ช่องปาก
-    const o1 = radioVal('oral_decay'), o2 = radioVal('oral_gum'), o3 = radioVal('oral_teeth20');
-    const o4 = radioVal('oral_tissue'), o5 = radioVal('oral_dry'), o6 = radioVal('oral_hygiene');
-    let oralRes = '';
-    if (o1 || o2 || o3 || o4 || o5 || o6) {
-      const risk = (o1 === 'มี' || o2 === 'มี' || o3 === 'ใช่' || o4 === 'มี' || o5 === 'มี' || o6 === 'ไม่สะอาด');
-      oralRes = risk ? 'มีความเสี่ยงสุขภาพช่องปาก (ส่งต่อทันตกรรม)' : 'ปกติ';
-      setBadge('badge_oral', risk ? 'เสี่ยง-ส่งต่อทันตกรรม' : 'ปกติ', risk ? 'danger' : 'ok');
-      if (risk) referrals.push('สุขภาพช่องปาก: พบความเสี่ยง (ส่งต่อทันตกรรม)');
-    } else {
-      setBadge('badge_oral', 'รอข้อมูล', 'neutral');
-    }
-
-    // 8. ตา
-    ['eye_q3', 'eye_q4', 'eye_q5'].forEach(q => {
-      document.getElementById(`${q}_side`).classList.toggle('hidden', radioVal(q) !== 'ใช่');
-    });
-    const eyeVals = ['eye_q1', 'eye_q2', 'eye_q3', 'eye_q4', 'eye_q5'].map(q => {
-      const el = radioEl(q);
-      if (!el) return { val: '', code: '', txt: '' };
-      let txt = el.value;
-      if (el.value === 'ใช่' && ['eye_q3', 'eye_q4', 'eye_q5'].includes(q)) {
-        const sides = [...document.querySelectorAll(`input[name="${q}_lr"]:checked`)].map(c => c.value);
-        if (sides.length) txt += ` (${sides.join(',')})`;
-      }
-      return { val: el.value, code: el.dataset.code, txt };
-    });
-    const eyeCodes = eyeVals.map(x => x.code).filter(Boolean).join(', ');
-    let eyeRes = '';
-    if (eyeVals.some(x => x.val)) {
-      const hasEyeProb = eyeVals.some(x => x.val === 'ใช่');
-      eyeRes = hasEyeProb ? 'มีปัญหาการมองเห็น (ส่งต่อสเนลเลน/พบแพทย์)' : 'ปกติ';
-      setBadge('badge_eye', hasEyeProb ? 'มีปัญหา-ส่งต่อ' : 'ปกติ', hasEyeProb ? 'danger' : 'ok');
-      if (hasEyeProb) referrals.push('สุขภาวะทางตา: มีปัญหาการมองเห็น (ส่งต่อประเมินสเนลเลน/พบแพทย์)');
-    } else {
-      setBadge('badge_eye', 'รอข้อมูล', 'neutral');
-    }
-
-    // 9. Mini-Cog
-    const clockScore = (document.getElementById('cog_clock_num').checked ? 1 : 0) +
-                       (document.getElementById('cog_clock_hand').checked ? 1 : 0);
-    const wordsChecked = [...document.querySelectorAll('input[name="cog_word"]:checked')].map(el => el.value);
-    const recallScore = wordsChecked.length;
-    const cogInteracted = clockScore > 0 || recallScore > 0 || document.getElementById('cog_done').checked;
-    document.getElementById('cog_score_text').textContent =
-      `คะแนนนาฬิกา: ${clockScore}/2 | คะแนนทวนคำ: ${recallScore}/3 (เกณฑ์ผ่าน: นาฬิกา 2 คะแนน และทวนคำ ≥ 2 คะแนน)`;
-
-    let cogRes = '';
-    if (cogInteracted) {
-      if (clockScore >= 2 && recallScore >= 2) {
-        cogRes = 'ปกติ';
-        setBadge('badge_cog', 'ปกติ (ผ่านเกณฑ์)', 'ok');
+      // 6. การนอน
+      const sp1 = radioVal('sleep_prob'), sp2 = radioVal('sleep_daytime');
+      document.getElementById('sleep_sub').classList.toggle('hidden', sp1 !== 'มีปัญหา');
+      const sleepItems = [...document.querySelectorAll('input[name="sleep_item"]:checked')].map(el => el.value);
+      if (val('sleep_other')) sleepItems.push('อื่นๆ: ' + val('sleep_other'));
+      let sleepRes = '';
+      if (sp1 || sp2) {
+        if (sp1 === 'มีปัญหา' || sp2 === 'มีปัญหา') {
+          sleepRes = 'มีปัญหา (ควรส่งต่อแพทย์ตรวจวินิจฉัย)';
+          setBadge('badge_sleep', 'มีปัญหา-ส่งต่อแพทย์', 'danger');
+          referrals.push('ปัญหาการนอน: ส่งต่อแพทย์ตรวจวินิจฉัย');
+        } else {
+          sleepRes = 'ปกติ';
+          setBadge('badge_sleep', 'ปกติ', 'ok');
+        }
       } else {
-        cogRes = 'ผิดปกติ (ส่งต่อประเมินเชิงลึก)';
-        setBadge('badge_cog', 'ผิดปกติ-ส่งต่อเชิงลึก', 'danger');
-        referrals.push(`สมอง (Mini-Cog): ผิดปกติ (นาฬิกา ${clockScore}/2, ทวนคำ ${recallScore}/3)`);
+        setBadge('badge_sleep', 'รอข้อมูล', 'neutral');
       }
-    } else {
-      setBadge('badge_cog', 'รอประเมิน', 'neutral');
-    }
 
-    // 10. ขาดสารอาหาร
-    const n1 = radioVal('nutr_weightloss'), n2 = radioVal('nutr_appetite');
-    let nutrRes = '';
-    if (n1 || n2) {
-      const risk = (n1 === 'มี' || n2 === 'มี');
-      nutrRes = risk ? 'เสี่ยงขาดสารอาหาร (ควรส่งต่อแพทย์)' : 'ปกติ';
-      setBadge('badge_nutr', risk ? 'เสี่ยง-ส่งต่อแพทย์' : 'ปกติ', risk ? 'danger' : 'ok');
-      if (risk) referrals.push('โภชนาการ: เสี่ยงขาดสารอาหาร (ส่งต่อแพทย์)');
-    } else {
-      setBadge('badge_nutr', 'รอข้อมูล', 'neutral');
-    }
-
-    // 11. การได้ยิน
-    const hear = radioVal('hearing_result');
-    if (hear) {
-      const ok = hear === 'ปกติ';
-      setBadge('badge_hearing', hear, ok ? 'ok' : 'danger');
-      if (!ok) referrals.push(`การได้ยิน: ผิดปกติ (${hear})`);
-    } else {
-      setBadge('badge_hearing', 'รอข้อมูล', 'neutral');
-    }
-
-    // 12. การกลั้นปัสสาวะ
-    const urEl = radioEl('urine_status');
-    let urineRes = '', urineCode = '';
-    if (urEl) {
-      urineCode = urEl.dataset.code;
-      if (urEl.value === 'มี') {
-        urineRes = 'ผิดปกติ ส่งต่อเจ้าหน้าที่';
-        setBadge('badge_urine', `ผิดปกติ (${urineCode})`, 'danger');
-        referrals.push('กลั้นปัสสาวะ: ผิดปกติ (ส่งต่อแพทย์)');
+      // 7. ช่องปาก
+      const o1 = radioVal('oral_decay'), o2 = radioVal('oral_gum'), o3 = radioVal('oral_teeth20');
+      const o4 = radioVal('oral_tissue'), o5 = radioVal('oral_dry'), o6 = radioVal('oral_hygiene');
+      let oralRes = '';
+      if (o1 || o2 || o3 || o4 || o5 || o6) {
+        const risk = (o1 === 'มี' || o2 === 'มี' || o3 === 'ใช่' || o4 === 'มี' || o5 === 'มี' || o6 === 'ไม่สะอาด');
+        oralRes = risk ? 'มีความเสี่ยงสุขภาพช่องปาก (ส่งต่อทันตกรรม)' : 'ปกติ';
+        setBadge('badge_oral', risk ? 'เสี่ยง-ส่งต่อทันตกรรม' : 'ปกติ', risk ? 'danger' : 'ok');
+        if (risk) referrals.push('สุขภาพช่องปาก: พบความเสี่ยง (ส่งต่อทันตกรรม)');
       } else {
-        urineRes = 'ปกติ';
-        setBadge('badge_urine', `ปกติ (${urineCode})`, 'ok');
+        setBadge('badge_oral', 'รอข้อมูล', 'neutral');
       }
-    } else {
-      setBadge('badge_urine', 'รอข้อมูล', 'neutral');
-    }
 
-    // 13. ข้อเข่า
-    const knEl = radioEl('knee_status');
-    let kneeRes = '', kneeCode = '';
-    if (knEl) {
-      kneeRes = knEl.value;
-      kneeCode = knEl.dataset.code;
-      const ok = kneeRes === 'ปกติ';
-      setBadge('badge_knee', ok ? 'ปกติ (1B1270)' : 'เสี่ยงข้อเข่าเสื่อม-ส่งต่อ', ok ? 'ok' : 'danger');
-      if (!ok) referrals.push('ข้อเข่า: เสี่ยงข้อเข่าเสื่อม (ส่งต่อประเมินที่ รพ.สต.)');
-    } else {
-      setBadge('badge_knee', 'รอข้อมูล', 'neutral');
-    }
+      // 8. Mini-Cog (เกณฑ์ผ่าน: นาฬิกา >= 2 และ ทวนคำ >= 2)
+      const clockScore = (document.getElementById('cog_clock_num').checked ? 1 : 0) +
+                         (document.getElementById('cog_clock_hand').checked ? 1 : 0);
+      const wordsChecked = [...document.querySelectorAll('input[name="cog_word"]:checked')].map(el => el.value);
+      const recallScore = wordsChecked.length;
+      const cogInteracted = clockScore > 0 || recallScore > 0 || document.getElementById('cog_done').checked;
+      document.getElementById('cog_score_text').textContent =
+        `คะแนนนาฬิกา: ${clockScore}/2 | คะแนนทวนคำ: ${recallScore}/3 (เกณฑ์ผ่าน: นาฬิกา 2 คะแนน และทวนคำ ≥ 2 คะแนน)`;
 
-    // 14. การหกล้ม
-    const fg = radioVal('fall_group');
-    document.getElementById('fall_60_box').classList.toggle('hidden', fg !== '60-69 ปี');
-    document.getElementById('fall_70_box').classList.toggle('hidden', fg !== '70 ปีขึ้นไป');
-    document.getElementById('fall_bed_box').classList.toggle('hidden', fg !== 'ผู้ป่วยติดเตียง เดินไม่ได้');
+      let cogRes = '';
+      if (cogInteracted) {
+        if (clockScore >= 2 && recallScore >= 2) {
+          cogRes = 'ปกติ';
+          setBadge('badge_cog', 'ปกติ (ผ่านเกณฑ์)', 'ok');
+        } else {
+          cogRes = 'ผิดปกติ (ส่งต่อประเมินเชิงลึก)';
+          setBadge('badge_cog', 'ผิดปกติ-ส่งต่อเชิงลึก', 'danger');
+          referrals.push(`สมอง (Mini-Cog): ผิดปกติ (นาฬิกา ${clockScore}/2, ทวนคำ ${recallScore}/3)`);
+        }
+      } else {
+        setBadge('badge_cog', 'รอประเมิน', 'neutral');
+      }
 
-    let fallRes = '', fallCode = '';
-    if (fg === '60-69 ปี') {
-      const f60 = radioEl('fall_60_opt');
-      if (f60) {
-        fallRes = f60.value;
-        fallCode = f60.dataset.code;
-        const ok = fallCode === '1B1200';
-        setBadge('badge_fall', `${ok ? 'ปกติ' : 'เสี่ยง-ส่งต่อ TUGT'} (${fallCode})`, ok ? 'ok' : 'danger');
-        if (!ok) referrals.push('การหกล้ม (60-69 ปี): ส่งต่อคัดกรอง TUGT');
+      // 10. การขาดสารอาหาร
+      const n1 = radioVal('nutr_weightloss'), n2 = radioVal('nutr_appetite');
+      let nutrRes = '';
+      if (n1 || n2) {
+        const risk = (n1 === 'มี' || n2 === 'มี');
+        nutrRes = risk ? 'เสี่ยงขาดสารอาหาร (ควรส่งต่อแพทย์)' : 'ปกติ';
+        setBadge('badge_nutr', risk ? 'เสี่ยง-ส่งต่อแพทย์' : 'ปกติ', risk ? 'danger' : 'ok');
+        if (risk) referrals.push('โภชนาการ: เสี่ยงขาดสารอาหาร (ส่งต่อแพทย์)');
+      } else {
+        setBadge('badge_nutr', 'รอข้อมูล', 'neutral');
+      }
+
+      // 11. การได้ยิน
+      const hear = radioVal('hearing_result');
+      if (hear) {
+        const ok = hear === 'ปกติ';
+        setBadge('badge_hearing', hear, ok ? 'ok' : 'danger');
+        if (!ok) referrals.push(`การได้ยิน: ผิดปกติ (${hear})`);
+      } else {
+        setBadge('badge_hearing', 'รอข้อมูล', 'neutral');
+      }
+
+      // 12. การกลั้นปัสสาวะ
+      const urEl = radioEl('urine_status');
+      let urineRes = '', urineCode = '';
+      if (urEl) {
+        urineCode = urEl.dataset.code;
+        if (urEl.value === 'มี') {
+          urineRes = 'ผิดปกติ ส่งต่อเจ้าหน้าที่';
+          setBadge('badge_urine', `ผิดปกติ (${urineCode})`, 'danger');
+          referrals.push('กลั้นปัสสาวะ: ผิดปกติ (ส่งต่อแพทย์)');
+        } else {
+          urineRes = 'ปกติ';
+          setBadge('badge_urine', `ปกติ (${urineCode})`, 'ok');
+        }
+      } else {
+        setBadge('badge_urine', 'รอข้อมูล', 'neutral');
+      }
+
+      // 13. ข้อเข่า
+      const knEl = radioEl('knee_status');
+      let kneeRes = '', kneeCode = '';
+      if (knEl) {
+        kneeRes = knEl.value;
+        kneeCode = knEl.dataset.code;
+        const ok = kneeRes === 'ปกติ';
+        setBadge('badge_knee', ok ? 'ปกติ (1B1270)' : 'เสี่ยงข้อเข่าเสื่อม-ส่งต่อ', ok ? 'ok' : 'danger');
+        if (!ok) referrals.push('ข้อเข่า: เสี่ยงข้อเข่าเสื่อม (ส่งต่อประเมินที่ รพ.สต.)');
+      } else {
+        setBadge('badge_knee', 'รอข้อมูล', 'neutral');
+      }
+
+      // 14. การหกล้ม
+      const fg = radioVal('fall_group');
+      document.getElementById('fall_60_box').classList.toggle('hidden', fg !== '60-69 ปี');
+      document.getElementById('fall_70_box').classList.toggle('hidden', fg !== '70 ปีขึ้นไป');
+      document.getElementById('fall_bed_box').classList.toggle('hidden', fg !== 'ผู้ป่วยติดเตียง เดินไม่ได้');
+
+      let fallRes = '', fallCode = '';
+      if (fg === '60-69 ปี') {
+        const f60 = radioEl('fall_60_opt');
+        if (f60) {
+          fallRes = f60.value;
+          fallCode = f60.dataset.code;
+          const ok = fallCode === '1B1200';
+          setBadge('badge_fall', `${ok ? 'ปกติ' : 'เสี่ยง-ส่งต่อ TUGT'} (${fallCode})`, ok ? 'ok' : 'danger');
+          if (!ok) referrals.push('การหกล้ม (60-69 ปี): ส่งต่อคัดกรอง TUGT');
+        } else {
+          setBadge('badge_fall', 'รอข้อมูล', 'neutral');
+        }
+      } else if (fg === '70 ปีขึ้นไป') {
+        fallRes = 'มีความเสี่ยง ไม่ระบุรายละเอียด (ส่งต่อคัดกรอง TUGT)';
+        fallCode = '1B1209';
+        setBadge('badge_fall', 'ส่งต่อ TUGT (1B1209)', 'warn');
+        referrals.push('การหกล้ม (≥70 ปี): ส่งต่อคัดกรอง TUGT');
+      } else if (fg === 'ผู้ป่วยติดเตียง เดินไม่ได้') {
+        fallRes = 'มีความเสี่ยง ให้คำแนะนำ และรักษา';
+        fallCode = '1B1201';
+        setBadge('badge_fall', 'ติดเตียง-ให้คำแนะนำ/รักษา (1B1201)', 'danger');
+        referrals.push('การหกล้ม (ติดเตียง): ให้คำแนะนำและรักษา');
       } else {
         setBadge('badge_fall', 'รอข้อมูล', 'neutral');
       }
-    } else if (fg === '70 ปีขึ้นไป') {
-      fallRes = 'มีความเสี่ยง ไม่ระบุรายละเอียด (ส่งต่อคัดกรอง TUGT)';
-      fallCode = '1B1209';
-      setBadge('badge_fall', 'ส่งต่อ TUGT (1B1209)', 'warn');
-      referrals.push('การหกล้ม (≥70 ปี): ส่งต่อคัดกรอง TUGT');
-    } else if (fg === 'ผู้ป่วยติดเตียง เดินไม่ได้') {
-      fallRes = 'มีความเสี่ยง ให้คำแนะนำ และรักษา';
-      fallCode = '1B1201';
-      setBadge('badge_fall', 'ติดเตียง-ให้คำแนะนำ/รักษา (1B1201)', 'danger');
-      referrals.push('การหกล้ม (ติดเตียง): ให้คำแนะนำและรักษา');
-    } else {
-      setBadge('badge_fall', 'รอข้อมูล', 'neutral');
+
+      // 15. Barthel ADL
+      // 16. มะเร็งเต้านม
+      const bSelf = gender === 'หญิง' ? radioVal('breast_self') : '-';
+      const bLump = gender === 'หญิง' ? radioVal('breast_lump') : '-';
+      if (gender === 'หญิง') {
+        if (bLump === 'มี') {
+          setBadge('badge_breast', 'พบก้อน-ส่งต่อ', 'danger');
+          referrals.push('มะเร็งเต้านม: พบความผิดปกติ/ก้อนที่เต้านม (ส่งต่อ)');
+        } else if (bLump === 'ไม่มี') {
+          setBadge('badge_breast', 'ไม่พบก้อน', 'ok');
+        } else {
+          setBadge('badge_breast', 'รอข้อมูล', 'neutral');
+        }
+      }
+
+      // 17. การคัดกรองภาวะหกล้ม : Timed Up and Go Test (TUGT)
+      const tugtStatus = radioVal('tugt_status');
+      const tugtMinRaw = val('tugt_min');
+      const tugtSecRaw = val('tugt_sec');
+      const hasTugtTime = tugtMinRaw !== '' || tugtSecRaw !== '';
+      const tugtMinNum = parseFloat(tugtMinRaw) || 0;
+      const tugtSecNum = parseFloat(tugtSecRaw) || 0;
+      const tugtTotalSec = tugtMinNum * 60 + tugtSecNum;
+
+      let tugtTimeStr = '';
+      if (tugtStatus === 'เดินไม่ได้') {
+        tugtTimeStr = 'เดินไม่ได้';
+      } else if (hasTugtTime) {
+        tugtTimeStr = `${Math.floor(tugtMinNum)} นาที ${tugtSecNum.toFixed(1)} วินาที (${tugtTotalSec.toFixed(1)} วินาที)`;
+      }
+
+      let tugtRes = '';
+      if (tugtStatus === 'เดินไม่ได้') {
+        tugtRes = 'เดินไม่ได้ (มีความเสี่ยงต่อภาวะหกล้ม)';
+        setBadge('badge_tugt', 'เดินไม่ได้ - เสี่ยงหกล้ม', 'danger');
+        referrals.push('คัดกรองภาวะหกล้ม (TUGT): เดินไม่ได้ (แนะนำการป้องกันภาวะหกล้ม)');
+      } else if (tugtStatus === '≥ 30 วินาที') {
+        tugtRes = 'มีความเสี่ยงต่อภาวะหกล้ม (≥ 30 วินาที)';
+        setBadge('badge_tugt', 'เสี่ยงหกล้ม (≥ 30 วินาที)', 'danger');
+        referrals.push(`คัดกรองภาวะหกล้ม (TUGT): เสี่ยงหกล้ม (${tugtTimeStr || '≥ 30 วินาที'})`);
+      } else if (tugtStatus === '< 30 วินาที') {
+        if (hasTugtTime && tugtTotalSec > 0 && tugtTotalSec < 10) {
+          tugtRes = 'ปกติ (< 10 วินาที)';
+          setBadge('badge_tugt', 'ปกติ (< 10 วินาที)', 'ok');
+        } else {
+          tugtRes = 'ปกติ (< 30 วินาที)';
+          setBadge('badge_tugt', 'ปกติ (< 30 วินาที)', 'ok');
+        }
+      } else {
+        setBadge('badge_tugt', 'รอข้อมูล', 'neutral');
+      }
+
+      // อัปเดตกล่องสรุปรายการส่งต่อ
+      const refBox = document.getElementById('referral_box');
+      if (referrals.length === 0) {
+        refBox.innerHTML = '<span class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800">ยังไม่พบรายการผิดปกติ/ส่งต่อ</span>';
+      } else {
+        refBox.innerHTML = `<div class="text-rose-800 font-bold mb-2">พบ ${referrals.length} รายการที่ควรติดตาม/ส่งต่อ:</div>` +
+          `<ul class="list-disc pl-5 space-y-1 text-slate-700">${referrals.map(r => `<li>${r}</li>`).join('')}</ul>`;
+      }
+
+      // เก็บผลลัพธ์ทั้งหมดไว้ในตัวแปร computed
+      computed = {
+        bmi: bmiStr, dm_result: dmRes, ht_avg: htAvgStr, ht_result: htRes,
+        smoke_detail: smokeDetail, smoke_code: smokeCode, alcohol_code: alcCode,
+        dep_result: depRes, dep_code: depCode,
+        sleep_detail: sleepItems.join(', '), sleep_result: sleepRes,
+        oral_result: oralRes,
+        tugt_time: tugtTimeStr, tugt_status: tugtStatus, tugt_result: tugtRes,
+        cog_clock_score: cogInteracted ? clockScore : '',
+        cog_recall_score: cogInteracted ? recallScore : '',
+        cog_recall_words: wordsChecked.join(', '),
+        cog_result: cogRes,
+        nutr_result: nutrRes, urine_result: urineRes, urine_code: urineCode,
+        knee_result: kneeRes, knee_code: kneeCode,
+        fall_result: fallRes, fall_code: fallCode,
+        adl_score: adlAnswered > 0 ? adlScore : '', adl_group: adlGroup, adl_items: adlParts.join(' | '),
+        tb_score: tbScore, tb_symptoms: tbSymptoms, tb_result: tbRes,
+        breast_self: bSelf, breast_lump: bLump,
+        referral_summary: referrals.length ? referrals.join(' ; ') : 'ปกติทั้งหมด'
+      };
     }
 
-    // 15. Barthel ADL
-    let adlScore = 0, adlAnswered = 0;
-    const adlParts = [];
-    ADL_ITEMS.forEach((item, idx) => {
-      const v = radioVal(item.id);
-      if (v !== '') {
-        adlScore += parseInt(v, 10);
-        adlAnswered++;
-        adlParts.push(`${idx + 1}:${v}`);
+    // =========================================================================
+    // 8. การส่งข้อมูลไปยัง Google Sheets
+    // =========================================================================
+    document.getElementById('screeningForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      updateAll();
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกข้อมูล...';
+
+      const dmFastType = radioVal('dm_fasting_type');
+      const dmFastText = dmFastType === 'หลังรับประทานอาหาร'
+        ? `หลังอาหาร ${val('dm_hours') || '-'} ชม.`
+        : dmFastType;
+
+      const dmHist = document.getElementById('dm_treated').checked
+        ? `รักษาที่ ${val('dm_hosp') || '-'} (เริ่มปี ${val('dm_year') || '-'})` : 'ไม่ได้รักษา';
+      const htHist = document.getElementById('ht_treated').checked
+        ? `รักษาที่ ${val('ht_hosp') || '-'} (เริ่มปี ${val('ht_year') || '-'})` : 'ไม่ได้รักษา';
+
+      const payload = {
+        screen_date: val('screen_date'),
+        screener: val('screener'),
+        fullname: val('fullname'),
+        gender: radioVal('gender'),
+        age: val('age'),
+        cid: val('cid'),
+        phone: val('phone'),
+        house_no: val('house_no'),
+        moo: val('moo'),
+        tambon: val('tambon'),
+        weight: val('weight'),
+        height: val('height'),
+        waist: val('waist'),
+        bmi: computed.bmi,
+        social_living: radioVal('social_living'),
+        social_housing: radioVal('social_housing'),
+        social_income: radioVal('social_income'),
+        dm_fasting: dmFastText,
+        dm_dtx: val('dm_dtx'),
+        dm_history: dmHist,
+        dm_result: computed.dm_result,
+        ht_bp1: (val('sbp1') || val('dbp1')) ? `${val('sbp1')}/${val('dbp1')}` : '',
+        ht_bp2: (val('sbp2') || val('dbp2')) ? `${val('sbp2')}/${val('dbp2')}` : '',
+        ht_avg: computed.ht_avg,
+        ht_history: htHist,
+        ht_result: computed.ht_result,
+        smoke_status: radioVal('smoke_status'),
+        smoke_detail: computed.smoke_detail,
+        smoke_code: computed.smoke_code,
+        alcohol_status: radioVal('alcohol_status'),
+        alcohol_code: computed.alcohol_code,
+        dep_q1: radioVal('dep_q1'),
+        dep_q2: radioVal('dep_q2'),
+        dep_q3: radioVal('dep_q3'),
+        dep_result: computed.dep_result,
+        dep_code: computed.dep_code,
+        sleep_prob: radioVal('sleep_prob'),
+        sleep_detail: computed.sleep_detail,
+        sleep_daytime: radioVal('sleep_daytime'),
+        sleep_result: computed.sleep_result,
+        oral_decay: radioVal('oral_decay'),
+        oral_gum: radioVal('oral_gum'),
+        oral_teeth20: radioVal('oral_teeth20'),
+        oral_tissue: radioVal('oral_tissue'),
+        oral_dry: radioVal('oral_dry'),
+        oral_hygiene: radioVal('oral_hygiene'),
+        oral_result: computed.oral_result,
+        tugt_time: computed.tugt_time,
+        tugt_status: computed.tugt_status,
+        tugt_result: computed.tugt_result,
+        cog_clock_score: computed.cog_clock_score,
+        cog_recall_score: computed.cog_recall_score,
+        cog_recall_words: computed.cog_recall_words,
+        cog_result: computed.cog_result,
+        nutr_weightloss: radioVal('nutr_weightloss'),
+        nutr_appetite: radioVal('nutr_appetite'),
+        nutr_result: computed.nutr_result,
+        hearing_result: radioVal('hearing_result'),
+        urine_result: computed.urine_result,
+        urine_code: computed.urine_code,
+        knee_result: computed.knee_result,
+        knee_code: computed.knee_code,
+        fall_group: radioVal('fall_group'),
+        fall_count: val('fall_count'),
+        fall_result: computed.fall_result,
+        fall_code: computed.fall_code,
+        adl_score: computed.adl_score,
+        adl_group: computed.adl_group,
+        adl_items: computed.adl_items,
+        tb_score: computed.tb_score,
+        tb_symptoms: computed.tb_symptoms,
+        tb_result: computed.tb_result,
+        breast_self: computed.breast_self,
+        breast_lump: computed.breast_lump,
+        referral_summary: computed.referral_summary
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ (HTTP ${res.status})`);
+
+        const data = await res.json();
+        if (data.status === 'success') {
+          showToast(`บันทึกข้อมูลสำเร็จ (แถวที่ ${data.row})`);
+          // คงค่าเดิมที่ต้องใช้ซ้ำไว้ให้กรอกคนต่อไปได้เร็วขึ้น
+          const keep = {
+            date: val('screen_date'),
+            screener: val('screener'),
+            moo: val('moo'),
+            tambon: val('tambon')
+          };
+          document.getElementById('screeningForm').reset();
+          clearClock();
+          resetTugtTimer();
+          document.getElementById('screen_date').value = keep.date;
+          document.getElementById('screener').value = keep.screener;
+          document.getElementById('moo').value = keep.moo;
+          document.getElementById('tambon').value = keep.tambon;
+          updateAll();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          throw new Error(data.message || 'ไม่สามารถบันทึกข้อมูลลงชีตได้');
+        }
+      } catch (err) {
+        showMessageModal('เกิดข้อผิดพลาดในการส่งข้อมูล', `${err.message} กรุณาตรวจสอบการเชื่อมต่ออินเทอร์เน็ตหรือสิทธิ์การ Deploy ใน Google Apps Script`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกข้อมูลลง Google Sheets';
       }
     });
-    let adlGroup = '';
-    if (adlAnswered > 0) {
-      if (adlScore >= 12) {
-        adlGroup = 'กลุ่ม 1 (Independent)';
-        setBadge('badge_adl', `${adlScore}/20 - กลุ่ม 1 ติดสังคม`, 'ok');
-      } else if (adlScore >= 5) {
-        adlGroup = 'กลุ่ม 2 (Partial-Dependent)';
-        setBadge('badge_adl', `${adlScore}/20 - กลุ่ม 2 ติดบ้าน`, 'warn');
-        referrals.push(`Barthel ADL: กลุ่ม 2 ติดบ้าน (${adlScore} คะแนน)`);
-      } else {
-        adlGroup = 'กลุ่ม 3 (Dependent)';
-        setBadge('badge_adl', `${adlScore}/20 - กลุ่ม 3 ติดเตียง`, 'danger');
-        referrals.push(`Barthel ADL: กลุ่ม 3 ติดเตียง (${adlScore} คะแนน)`);
-      }
-    } else {
-      setBadge('badge_adl', '0 / 20 คะแนน', 'neutral');
-    }
 
-    // 16. วัณโรคปอด
-    const tbChecked = [...document.querySelectorAll('input[name="tb_item"]:checked')];
-    const tbScore = tbChecked.reduce((sum, el) => sum + parseInt(el.dataset.score, 10), 0);
-    const tbSymptoms = tbChecked.map(el => el.value).join(', ') || 'ไม่มีอาการ';
-    const tbRisk = tbScore >= 3;
-    const tbRes = tbRisk ? 'มีความเสี่ยงต่อวัณโรคปอด (ส่งต่อตรวจประเมิน)' : 'ปกติ';
-    setBadge('badge_tb', `${tbScore} คะแนน (${tbRisk ? 'เสี่ยง-ส่งต่อ' : 'ปกติ'})`, tbRisk ? 'danger' : 'ok');
-    if (tbRisk) referrals.push(`วัณโรคปอด: เสี่ยง (${tbScore} คะแนน ส่งต่อตรวจประเมิน)`);
+    // =========================================================================
+    // 9. เริ่มต้นการทำงานเมื่อโหลดหน้าเว็บเสร็จ
+    // =========================================================================
+    window.addEventListener('load', () => {
+      renderADL();
+      document.getElementById('screen_date').value = new Date().toISOString().split('T')[0];
 
-    // 17. มะเร็งเต้านม
-    const bSelf = gender === 'หญิง' ? radioVal('breast_self') : '-';
-    const bLump = gender === 'หญิง' ? radioVal('breast_lump') : '-';
-    if (gender === 'หญิง') {
-      if (bLump === 'มี') {
-        setBadge('badge_breast', 'พบก้อน-ส่งต่อ', 'danger');
-        referrals.push('มะเร็งเต้านม: พบความผิดปกติ/ก้อนที่เต้านม (ส่งต่อ)');
-      } else if (bLump === 'ไม่มี') {
-        setBadge('badge_breast', 'ไม่พบก้อน', 'ok');
-      } else {
-        setBadge('badge_breast', 'รอข้อมูล', 'neutral');
-      }
-    }
-
-    const refBox = document.getElementById('referral_box');
-    if (referrals.length === 0) {
-      refBox.innerHTML = '<span class="badge badge-ok">ยังไม่พบรายการผิดปกติ/ส่งต่อ</span>';
-    } else {
-      refBox.innerHTML = `<div style="color:var(--danger-text);font-weight:700;">พบ ${referrals.length} รายการที่ควรติดตาม/ส่งต่อ:</div>` +
-        `<ul class="summary-list">${referrals.map(r => `<li>${r}</li>`).join('')}</ul>`;
-    }
-
-    computed = {
-      bmi: bmiStr, dm_result: dmRes, ht_avg: htAvgStr, ht_result: htRes,
-      smoke_detail: smokeDetail, smoke_code: smokeCode, alcohol_code: alcCode,
-      dep_result: depRes, dep_code: depCode,
-      sleep_detail: sleepItems.join(', '), sleep_result: sleepRes,
-      oral_result: oralRes,
-      eye_vals: eyeVals, eye_codes: eyeCodes, eye_result: eyeRes,
-      cog_clock_score: cogInteracted ? clockScore : '',
-      cog_recall_score: cogInteracted ? recallScore : '',
-      cog_recall_words: wordsChecked.join(', '),
-      cog_result: cogRes,
-      nutr_result: nutrRes, urine_result: urineRes, urine_code: urineCode,
-      knee_result: kneeRes, knee_code: kneeCode,
-      fall_result: fallRes, fall_code: fallCode,
-      adl_score: adlAnswered > 0 ? adlScore : '', adl_group: adlGroup, adl_items: adlParts.join(' | '),
-      tb_score: tbScore, tb_symptoms: tbSymptoms, tb_result: tbRes,
-      breast_self: bSelf, breast_lump: bLump,
-      referral_summary: referrals.length ? referrals.join(' ; ') : 'ปกติทั้งหมด'
-    };
-  }
-
-  document.getElementById('screeningForm').addEventListener('input', updateAll);
-  document.getElementById('screeningForm').addEventListener('change', updateAll);
-
-  function showToast(msg, ms = 3500) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), ms);
-  }
-
-  document.getElementById('screeningForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    updateAll();
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    btn.textContent = 'กำลังบันทึกข้อมูล...';
-
-    const dmFastType = radioVal('dm_fasting_type');
-    const dmFastText = dmFastType === 'หลังรับประทานอาหาร'
-      ? `หลังอาหาร ${val('dm_hours') || '-'} ชม.`
-      : dmFastType;
-
-    const dmHist = document.getElementById('dm_treated').checked
-      ? `รักษาที่ ${val('dm_hosp') || '-'} (เริ่มปี ${val('dm_year') || '-'})` : 'ไม่ได้รักษา';
-    const htHist = document.getElementById('ht_treated').checked
-      ? `รักษาที่ ${val('ht_hosp') || '-'} (เริ่มปี ${val('ht_year') || '-'})` : 'ไม่ได้รักษา';
-
-    const payload = {
-      screen_date: val('screen_date'),
-      screener: val('screener'),
-      fullname: val('fullname'),
-      gender: radioVal('gender'),
-      age: val('age'),
-      cid: val('cid'),
-      phone: val('phone'),
-      house_no: val('house_no'),
-      moo: val('moo'),
-      tambon: val('tambon'),
-      weight: val('weight'),
-      height: val('height'),
-      waist: val('waist'),
-      bmi: computed.bmi,
-      social_living: radioVal('social_living'),
-      social_housing: radioVal('social_housing'),
-      social_income: radioVal('social_income'),
-      dm_fasting: dmFastText,
-      dm_dtx: val('dm_dtx'),
-      dm_history: dmHist,
-      dm_result: computed.dm_result,
-      ht_bp1: (val('sbp1') || val('dbp1')) ? `${val('sbp1')}/${val('dbp1')}` : '',
-      ht_bp2: (val('sbp2') || val('dbp2')) ? `${val('sbp2')}/${val('dbp2')}` : '',
-      ht_avg: computed.ht_avg,
-      ht_history: htHist,
-      ht_result: computed.ht_result,
-      smoke_status: radioVal('smoke_status'),
-      smoke_detail: computed.smoke_detail,
-      smoke_code: computed.smoke_code,
-      alcohol_status: radioVal('alcohol_status'),
-      alcohol_code: computed.alcohol_code,
-      dep_q1: radioVal('dep_q1'),
-      dep_q2: radioVal('dep_q2'),
-      dep_q3: radioVal('dep_q3'),
-      dep_result: computed.dep_result,
-      dep_code: computed.dep_code,
-      sleep_prob: radioVal('sleep_prob'),
-      sleep_detail: computed.sleep_detail,
-      sleep_daytime: radioVal('sleep_daytime'),
-      sleep_result: computed.sleep_result,
-      oral_decay: radioVal('oral_decay'),
-      oral_gum: radioVal('oral_gum'),
-      oral_teeth20: radioVal('oral_teeth20'),
-      oral_tissue: radioVal('oral_tissue'),
-      oral_dry: radioVal('oral_dry'),
-      oral_hygiene: radioVal('oral_hygiene'),
-      oral_result: computed.oral_result,
-      eye_q1: computed.eye_vals[0].txt,
-      eye_q2: computed.eye_vals[1].txt,
-      eye_q3: computed.eye_vals[2].txt,
-      eye_q4: computed.eye_vals[3].txt,
-      eye_q5: computed.eye_vals[4].txt,
-      eye_codes: computed.eye_codes,
-      eye_result: computed.eye_result,
-      cog_clock_score: computed.cog_clock_score,
-      cog_recall_score: computed.cog_recall_score,
-      cog_recall_words: computed.cog_recall_words,
-      cog_result: computed.cog_result,
-      nutr_weightloss: radioVal('nutr_weightloss'),
-      nutr_appetite: radioVal('nutr_appetite'),
-      nutr_result: computed.nutr_result,
-      hearing_result: radioVal('hearing_result'),
-      urine_result: computed.urine_result,
-      urine_code: computed.urine_code,
-      knee_result: computed.knee_result,
-      knee_code: computed.knee_code,
-      fall_group: radioVal('fall_group'),
-      fall_count: val('fall_count'),
-      fall_result: computed.fall_result,
-      fall_code: computed.fall_code,
-      adl_score: computed.adl_score,
-      adl_group: computed.adl_group,
-      adl_items: computed.adl_items,
-      tb_score: computed.tb_score,
-      tb_symptoms: computed.tb_symptoms,
-      tb_result: computed.tb_result,
-      breast_self: computed.breast_self,
-      breast_lump: computed.breast_lump,
-      referral_summary: computed.referral_summary
-    };
-
-    try {
-      const res = await fetch(SCRIPT_URL, {
-        method: 'POST',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+      // อัปเดต TUGT เมื่อพิมพ์เวลาเอง หรือเลือก "เดินไม่ได้"
+      document.getElementById('tugt_min').addEventListener('input', handleTugtManualInput);
+      document.getElementById('tugt_sec').addEventListener('input', handleTugtManualInput);
+      document.querySelectorAll('input[name="tugt_status"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          if (radio.value === 'เดินไม่ได้' && radio.checked) {
+            if (tugtRunning) toggleTugtTimer();
+            tugtElapsedMs = 0;
+            document.getElementById('tugtDisplay').textContent = '00:00.0';
+            document.getElementById('tugt_min').value = '';
+            document.getElementById('tugt_sec').value = '';
+            radio.checked = true;
+          }
+        });
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (data.status === 'success') {
-        showToast(`บันทึกข้อมูลสำเร็จ (แถวที่ ${data.row})`);
-        const keep = {
-          date: val('screen_date'),
-          screener: val('screener'),
-          moo: val('moo'),
-          tambon: val('tambon')
-        };
-        document.getElementById('screeningForm').reset();
-        clearClock();
-        document.getElementById('screen_date').value = keep.date;
-        document.getElementById('screener').value = keep.screener;
-        document.getElementById('moo').value = keep.moo;
-        document.getElementById('tambon').value = keep.tambon;
-        updateAll();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      } else {
-        throw new Error(data.message || 'ไม่สามารถบันทึกข้อมูลได้');
-      }
-    } catch (err) {
-      alert('เกิดข้อผิดพลาดในการส่งข้อมูล: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'บันทึกข้อมูลลง Google Sheets';
-    }
-  });
 
-  updateAll();
-</script>
+      // เลือกกลุ่มหกล้มอัตโนมัติตามอายุ (ยกเว้นกรณีเลือกติดเตียงไว้)
+      document.getElementById('age').addEventListener('input', () => {
+        const ageNum = parseInt(val('age'), 10);
+        if (!isNaN(ageNum) && radioVal('fall_group') !== 'ผู้ป่วยติดเตียง เดินไม่ได้') {
+          const targetGroup = ageNum >= 70 ? '70 ปีขึ้นไป' : '60-69 ปี';
+          const r = document.querySelector(`input[name="fall_group"][value="${targetGroup}"]`);
+          if (r) r.checked = true;
+        }
+      });
+
+      document.getElementById('screeningForm').addEventListener('input', updateAll);
+      document.getElementById('screeningForm').addEventListener('change', updateAll);
+
+      resizeClockCanvas();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => redrawClock());
+      }
+      updateAll();
+    });
+  </script>
 </body>
 </html>

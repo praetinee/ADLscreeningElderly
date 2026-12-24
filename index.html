@@ -907,6 +907,12 @@
     let currentRecordId = null;
     let lastLoadedRecord = null;
     let lastSearchResults = [];
+
+    /** ปรับขนาด Canvas ตามความละเอียดหน้าจอ (Retina / มือถือ) */
+    function resizeClockCanvas() {
+      const container = document.getElementById('clockContainer');
+      const size = Math.min(container.clientWidth || 280, 280);
+      const dpr = window.devicePixelRatio || 1;
       canvas.width = size * dpr;
       canvas.height = size * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

@@ -79,23 +79,23 @@
       #printArea {
         display: block !important;
         width: 100%;
-        font-size: 9pt;
-        line-height: 1.32;
+        font-size: 9.2pt;
+        line-height: 1.38;
       }
       .p-box {
         border: 1px solid #475569;
         border-radius: 5px;
-        padding: 3px 5.5px;
-        margin-bottom: 3px;
+        padding: 4.5px 7px;
+        margin-bottom: 4.5px;
         break-inside: avoid;
       }
       .p-title {
         font-weight: 700;
-        font-size: 8.6pt;
+        font-size: 9.2pt;
         color: #0f766e;
         border-bottom: 1px solid #cbd5e1;
-        padding-bottom: 1px;
-        margin-bottom: 2px;
+        padding-bottom: 2px;
+        margin-bottom: 3px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -103,12 +103,12 @@
       .p-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 7.4pt;
-        line-height: 1.22;
+        font-size: 8.1pt;
+        line-height: 1.32;
       }
       .p-table th, .p-table td {
         border: 1px solid #94a3b8;
-        padding: 1.5px 4px;
+        padding: 2.5px 5px;
         vertical-align: top;
       }
       .p-table th {
@@ -117,7 +117,7 @@
         text-align: left;
       }
       .p-badge {
-        font-size: 8pt;
+        font-size: 8.2pt;
         font-weight: 700;
         padding: 1px 6px;
         border-radius: 999px;
@@ -144,12 +144,12 @@
       }
       .p-a4-right {
         padding-left: 1mm;
-        font-size: 7.8pt;
-        line-height: 1.24;
+        font-size: 8.5pt;
+        line-height: 1.32;
       }
       .p-a4-right .p-box {
-        padding: 2.5px 5px;
-        margin-bottom: 2.5px;
+        padding: 3.5px 6px;
+        margin-bottom: 3.5px;
       }
     }
   </style>
@@ -2098,7 +2098,7 @@
         const y = (90 + Math.sin(ang) * 68).toFixed(1);
         nums += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#0f172a">${n}</text>`;
       }
-      return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" style="width:55mm;height:55mm;display:block;border:1.2px solid #94a3b8;border-radius:8px;background:#fff;">
+      return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" style="width:60mm;height:60mm;display:block;border:1.2px solid #94a3b8;border-radius:8px;background:#fff;">
         <circle cx="90" cy="90" r="82" fill="#fff" stroke="#1e293b" stroke-width="2"/>
         ${ticks}
         ${nums}
@@ -2124,7 +2124,7 @@
 
       const clockHtml = isBlank
         ? buildBlankClockSVG()
-        : `<img src="${canvas.toDataURL('image/png')}" alt="ภาพวาดนาฬิกา" style="width:55mm;height:55mm;display:block;border:1.2px solid #94a3b8;border-radius:8px;background:#fff;">`;
+        : `<img src="${canvas.toDataURL('image/png')}" alt="ภาพวาดนาฬิกา" style="width:60mm;height:60mm;display:block;border:1.2px solid #94a3b8;border-radius:8px;background:#fff;">`;
 
       const adlRowsHtml = ADL_ITEMS.map((item, idx) => {
         const key = `adl${idx + 1}`;
@@ -2310,13 +2310,13 @@
 
         <div class="p-box">
           <div class="p-title"><span>9. คัดกรองวัณโรคปอด (Z111)</span><span class="p-badge">${tbBadge}</span></div>
-          <div style="font-size:7.4pt;line-height:1.25;margin-bottom:2px;padding-bottom:2px;border-bottom:1px dashed #cbd5e1;">
+          <div style="font-size:8pt;line-height:1.34;margin-bottom:3px;padding-bottom:3px;border-bottom:1px dashed #cbd5e1;">
             <strong>9.1 กลุ่มเสี่ยงวัณโรค:</strong>
-            <div style="column-count:2;margin-top:1px;">${tbRiskHtml}</div>
+            <div style="column-count:2;margin-top:2px;">${tbRiskHtml}</div>
           </div>
-          <div style="font-size:7.4pt;line-height:1.25;">
+          <div style="font-size:8pt;line-height:1.34;">
             <strong>9.2 อาการสงสัยวัณโรคปอด:</strong>
-            <div style="column-count:2;margin-top:1px;">${tbHtml}</div>
+            <div style="column-count:2;margin-top:2px;">${tbHtml}</div>
           </div>
         </div>
 

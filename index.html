@@ -62,7 +62,7 @@
     }
     @page a4landscape {
       size: A4 landscape;
-      margin: 6mm;
+      margin: 4.5mm 5mm;
     }
     @media print {
       html, body {
@@ -85,17 +85,17 @@
       .p-box {
         border: 1px solid #475569;
         border-radius: 5px;
-        padding: 4px 6px;
-        margin-bottom: 4px;
+        padding: 3px 5.5px;
+        margin-bottom: 3px;
         break-inside: avoid;
       }
       .p-title {
         font-weight: 700;
-        font-size: 9pt;
+        font-size: 8.6pt;
         color: #0f766e;
         border-bottom: 1px solid #cbd5e1;
-        padding-bottom: 1.5px;
-        margin-bottom: 3px;
+        padding-bottom: 1px;
+        margin-bottom: 2px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -103,11 +103,12 @@
       .p-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 8.5pt;
+        font-size: 7.4pt;
+        line-height: 1.22;
       }
       .p-table th, .p-table td {
         border: 1px solid #94a3b8;
-        padding: 2.5px 5px;
+        padding: 1.5px 4px;
         vertical-align: top;
       }
       .p-table th {
@@ -143,6 +144,12 @@
       }
       .p-a4-right {
         padding-left: 1mm;
+        font-size: 7.8pt;
+        line-height: 1.24;
+      }
+      .p-a4-right .p-box {
+        padding: 2.5px 5px;
+        margin-bottom: 2.5px;
       }
     }
   </style>
@@ -2303,13 +2310,13 @@
 
         <div class="p-box">
           <div class="p-title"><span>9. คัดกรองวัณโรคปอด (Z111)</span><span class="p-badge">${tbBadge}</span></div>
-          <div style="font-size:8pt;margin-bottom:3px;padding-bottom:3px;border-bottom:1px dashed #cbd5e1;">
+          <div style="font-size:7.4pt;line-height:1.25;margin-bottom:2px;padding-bottom:2px;border-bottom:1px dashed #cbd5e1;">
             <strong>9.1 กลุ่มเสี่ยงวัณโรค:</strong>
-            <div style="column-count:2;margin-top:2px;">${tbRiskHtml}</div>
+            <div style="column-count:2;margin-top:1px;">${tbRiskHtml}</div>
           </div>
-          <div style="font-size:8pt;">
+          <div style="font-size:7.4pt;line-height:1.25;">
             <strong>9.2 อาการสงสัยวัณโรคปอด:</strong>
-            <div style="column-count:2;margin-top:2px;">${tbHtml}</div>
+            <div style="column-count:2;margin-top:1px;">${tbHtml}</div>
           </div>
         </div>
 
@@ -2333,7 +2340,7 @@
 
         <div class="p-box" style="border-color:#0f766e;">
           <div class="p-title"><span>สรุปความผิดปกติ / รายการส่งต่อ</span></div>
-          <div style="min-height:34px;font-size:8.5pt;">${summaryHtml}</div>
+          <div style="min-height:26px;font-size:8pt;">${summaryHtml}</div>
         </div>
       `;
 

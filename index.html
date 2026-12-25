@@ -2039,7 +2039,7 @@
     }
 
     function pCheck(isChecked, label) {
-      return `<span style="margin-right:8px;white-space:nowrap;">${isChecked ? '☑' : '☐'} ${escapeHtml(label)}</span>`;
+      return `<span style="display:inline-block;margin-right:8px;white-space:nowrap;">${isChecked ? '☑' : '☐'} ${escapeHtml(label)}</span>`;
     }
 
     function pVal(text, dots = '....................') {
@@ -2063,9 +2063,9 @@
         const chosen = st.adl ? st.adl[key] : '';
         const optsText = item.opts.map(([score, label]) => {
           const isSel = chosen !== '' && String(chosen) === String(score);
-          return `${isSel ? '☑' : '☐'} ${escapeHtml(label)}`;
-        }).join(' &nbsp; ');
-        return `<tr><td style="width:44%;">${escapeHtml(item.q)}</td><td>${optsText}</td></tr>`;
+          return `<span style="display:inline-block;margin-right:7px;white-space:nowrap;">${isSel ? '☑' : '☐'} ${escapeHtml(label)}</span>`;
+        }).join('');
+        return `<tr><td style="width:42%;">${escapeHtml(item.q)}</td><td style="line-height:1.45;">${optsText}</td></tr>`;
       }).join('');
 
       const tbRiskList = [
@@ -2121,6 +2121,12 @@
         ? '<div style="border-bottom:1px dashed #94a3b8;height:20px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed #94a3b8;height:20px;"></div>'
         : escapeHtml(c.referral_summary).replace(/ ; /g, '<br>• ');
 
+      const addrParts = [
+        st.house_no ? `${st.house_no}` : '',
+        st.moo ? `หมู่ ${st.moo}` : '',
+        st.tambon ? `ต.${st.tambon}` : ''
+      ].filter(Boolean).join(' ');
+
       const page1Html = `
         <div class="p-box" style="border-color:#0f766e;">
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0f766e;padding-bottom:3px;margin-bottom:5px;">
@@ -2135,7 +2141,7 @@
             อายุ: ${pVal(st.age, '....')} ปี<br>
             เลขบัตร: ${pVal(st.cid, '.............')} &nbsp;
             โทร: ${pVal(st.phone, '..........')} &nbsp;
-            ที่อยู่: บ้านเลขที่ ${pVal(st.house_no, '......')} หมู่ ${pVal(st.moo, '...')} ต.${pVal(st.tambon, '..........')}<br>
+            ที่อยู่: ${pVal(addrParts, '................................................')}<br>
             นน.: ${pVal(st.weight, '....')} กก. &nbsp;
             สส.: ${pVal(st.height, '....')} ซม. &nbsp;
             รอบพุง: ${pVal(st.waist, '....')} ซม. &nbsp;

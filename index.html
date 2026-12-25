@@ -605,7 +605,7 @@
       <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
         <h2 class="text-lg font-bold text-brand-700 border-b-2 border-brand-50 pb-2.5 mb-4 flex items-center justify-between flex-wrap gap-2">
           <span>9. คัดกรองวัณโรคปอด (Z111)</span>
-          <span id="badge_tb" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-800">0 คะแนน (ปกติ)</span>
+          <span id="badge_tb" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูล</span>
         </h2>
 
         <!-- 9.1 กลุ่มเสี่ยงวัณโรค (ตามเกณฑ์คัดกรอง X-ray ปี 2570) -->
@@ -782,7 +782,7 @@
           สรุปความผิดปกติ / รายการส่งต่อ
         </h2>
         <div id="referral_box" class="text-sm sm:text-base mb-5">
-          <span class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800">ยังไม่พบรายการผิดปกติ/ส่งต่อ</span>
+          <span class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูลการคัดกรอง (ยังไม่ได้กรอกผลการประเมิน)</span>
         </div>
 
         <div id="readonlyFooterNotice" class="hidden mb-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-sm font-medium text-center">
@@ -1447,10 +1447,33 @@
         setBadge('badge_tugt', 'รอข้อมูล', 'neutral');
       }
 
-      // แสดงสรุปส่งต่อ
+      // ตรวจสอบว่ามีการกรอกข้อมูลการคัดกรองข้อ 1-11 อย่างน้อย 1 ข้อแล้วหรือยัง
+      const hasAnyScreening = Boolean(
+        !isNaN(dtx) ||
+        (avgSbp !== null && avgDbp !== null) ||
+        smkEl ||
+        alcEl ||
+        dq1 || dq2 || dq3 ||
+        cogInteracted ||
+        knEl ||
+        adlAnswered > 0 ||
+        hasTbRiskGroup || tbChecked.length > 0 ||
+        (gender === 'หญิง' && (bSelf || bLump)) ||
+        tugtStatus || tugtTimeStr
+      );
+
+      // หากยังไม่ได้กรอกผลการคัดกรองใดๆ เลย ให้ข้อ 9 (วัณโรค) แสดงสถานะรอข้อมูลด้วย
+      if (!hasAnyScreening && !tbRisk && !hasTbRiskGroup) {
+        tbRes = '';
+        setBadge('badge_tb', 'รอข้อมูล', 'neutral');
+      }
+
+      // แสดงสรุปส่งต่อ (จะยังไม่สรุปผลหากยังไม่ได้กรอกข้อมูลการคัดกรอง)
       const refBox = document.getElementById('referral_box');
-      if (referrals.length === 0) {
-        refBox.innerHTML = '<span class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800">ยังไม่พบรายการผิดปกติ/ส่งต่อ</span>';
+      if (!hasAnyScreening) {
+        refBox.innerHTML = '<span class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-slate-200 text-slate-600">รอข้อมูลการคัดกรอง (ยังไม่ได้กรอกผลการประเมิน)</span>';
+      } else if (referrals.length === 0) {
+        refBox.innerHTML = '<span class="inline-block px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800">ปกติ (ยังไม่พบรายการผิดปกติ/ส่งต่อ)</span>';
       } else {
         refBox.innerHTML = `<div class="text-rose-700 font-bold mb-1.5">พบ ${referrals.length} รายการที่ควรติดตาม/ส่งต่อ:</div>` +
           `<ul class="list-disc pl-5 space-y-1 text-slate-700">${referrals.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul>`;
@@ -1466,11 +1489,13 @@
         cog_result: cogRes,
         knee_result: kneeRes, knee_code: kneeCode,
         adl_score: adlAnswered > 0 ? adlScore : '', adl_group: adlGroup, adl_items: adlParts.join(' | '),
-        tb_risk_groups: tbRiskGroups,
-        tb_score: tbScore, tb_symptoms: tbSymptoms, tb_result: tbRes,
+        tb_risk_groups: hasAnyScreening ? tbRiskGroups : '',
+        tb_score: hasAnyScreening ? tbScore : '',
+        tb_symptoms: hasAnyScreening ? tbSymptoms : '',
+        tb_result: tbRes,
         breast_self: bSelf, breast_lump: bLump,
         tugt_time: tugtTimeStr, tugt_status: tugtStatus, tugt_result: tugtRes,
-        referral_summary: referrals.length ? referrals.join(' ; ') : 'ปกติทั้งหมด'
+        referral_summary: !hasAnyScreening ? '' : (referrals.length ? referrals.join(' ; ') : 'ปกติทั้งหมด')
       };
     }
 
@@ -2092,6 +2117,27 @@
         pCheck(!isBlank && (st.tb_items || []).includes(v), label)
       ).join('<br>');
 
+      // จัดการป้ายคะแนนและช่องสรุปให้เป็นช่องว่าง/เส้นประ หากยังไม่ได้กรอกผลการประเมิน
+      const adlBadge = (isBlank || c.adl_score === '' || c.adl_score === undefined)
+        ? 'รวม ...... / 20 คะแนน'
+        : escapeHtml(`${c.adl_score}/20 ${c.adl_group || ''}`);
+
+      const tbBadge = (isBlank || c.tb_score === '' || c.tb_score === undefined)
+        ? 'รวม ...... คะแนน (≥3 เสี่ยง)'
+        : escapeHtml(`${c.tb_score} คะแนน - ${c.tb_result || ''}`);
+
+      let breastBadge = 'ปกติ / พบก้อน';
+      if (!isBlank && st.gender === 'ชาย') {
+        breastBadge = 'ไม่ประเมิน (เพศชาย)';
+      } else if (!isBlank && st.gender === 'หญิง') {
+        if (st.breast_lump === 'มี') breastBadge = 'พบก้อน-ส่งต่อ';
+        else if (st.breast_lump === 'ไม่มี') breastBadge = 'ไม่พบก้อน';
+      }
+
+      const summaryHtml = (!isBlank && c.referral_summary)
+        ? escapeHtml(c.referral_summary)
+        : '<div style="border-bottom:1px dotted #94a3b8;height:16px;"></div><div style="border-bottom:1px dotted #94a3b8;height:16px;"></div>';
+
       const html = `
         <div style="text-align:center;border-bottom:2px solid #0f766e;padding-bottom:4px;margin-bottom:6px;">
           <div style="font-size:11.5pt;font-weight:700;color:#0f766e;">แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป</div>
@@ -2099,95 +2145,14 @@
         </div>
 
         <div class="p-box">
-          <div class="p-title"><span>ข้อมูลทั่วไปและข้อมูลทางสังคม</span><span>HN: ${pVal(st.hn, '............')}</span></div>
-          <div>
-            ชื่อ-สกุล ${pVal(st.fullname, '........................................')} &nbsp;
-            เพศ ${pCheck(st.gender === 'ชาย', 'ชาย')}${pCheck(st.gender === 'หญิง', 'หญิง')}
-            อายุ ${pVal(st.age, '......')} ปี
-          </div>
-          <div>
-            เลขบัตร ปชช. ${pVal(st.cid, '................................')} &nbsp;
-            โทร ${pVal(st.phone, '........................')}
-          </div>
-          <div>
-            บ้านเลขที่ ${pVal(st.house_no, '............')} &nbsp; หมู่ ${pVal(st.moo, '......')} &nbsp; ตำบล ${pVal(st.tambon, '....................')}
-          </div>
-          <div>
-            น้ำหนัก ${pVal(st.weight, '......')} กก. &nbsp; ส่วนสูง ${pVal(st.height, '......')} ซม. &nbsp; รอบพุง ${pVal(st.waist, '......')} ซม. &nbsp; BMI ${pVal(c.bmi, '........')}
-          </div>
-          <div style="margin-top:3px;border-top:1px dashed #cbd5e1;padding-top:3px;font-size:8.3pt;">
-            <div><strong>การอยู่อาศัย:</strong> ${pCheck(st.social_living === 'ไม่ได้อยู่คนเดียว หรือมีคนดูแลเมื่อเจ็บป่วย', 'มีคนดูแล')} ${pCheck(st.social_living === 'อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย', 'อยู่คนเดียว/ไม่มีคนดูแล')}</div>
-            <div><strong>ที่อยู่อาศัย:</strong> ${pCheck(st.social_housing === 'มั่นคงแข็งแรง หรือไม่มั่นคงแต่ไม่มีผลต่อความปลอดภัยในชีวิตและสุขภาพ', 'มั่นคงปลอดภัย')} ${pCheck(st.social_housing === 'ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ', 'ไม่ปลอดภัย/ไม่มี')}</div>
-            <div><strong>รายได้:</strong> ${pCheck(st.social_income === 'เพียงพอ', 'เพียงพอ')} ${pCheck(st.social_income === 'ไม่เพียงพอ', 'ไม่เพียงพอ')}</div>
-          </div>
-        </div>
-
-        <div class="p-box">
-          <div class="p-title"><span>1. โรคเบาหวาน</span><span class="p-badge">${escapeHtml(c.dm_result || 'ปกติ / เสี่ยง / สงสัย')}</span></div>
-          <div>
-            ${pCheck(st.dm_fasting_type === 'งดอาหารก่อนตรวจ 8 ชั่วโมงขึ้นไป', 'งดอาหาร ≥ 8 ชม.')}
-            ${pCheck(st.dm_fasting_type === 'หลังรับประทานอาหาร', 'หลังอาหาร ' + (st.dm_hours || '....') + ' ชม.')}
-            &nbsp; DTX: ${pVal(st.dm_dtx, '........')} mg%
-          </div>
-          <div>${pCheck(st.dm_treated, 'รักษาเบาหวานเดิม')} รพ. ${pVal(st.dm_hosp, '....................')} ปีที่เริ่ม ${pVal(st.dm_year, '........')}</div>
-        </div>
-
-        <div class="p-box">
-          <div class="p-title"><span>2. โรคความดันโลหิตสูง</span><span class="p-badge">${escapeHtml(c.ht_result || 'ปกติ / ผิดปกติ')}</span></div>
-          <div>
-            ครั้งที่ 1: ${pVal(st.sbp1, '....')}/${pVal(st.dbp1, '....')} &nbsp;
-            ครั้งที่ 2: ${pVal(st.sbp2, '....')}/${pVal(st.dbp2, '....')} &nbsp;
-            เฉลี่ย: ${pVal(c.ht_avg, '..../....')} มม.ปรอท
-          </div>
-          <div>${pCheck(st.ht_treated, 'รักษาความดันเดิม')} รพ. ${pVal(st.ht_hosp, '....................')} ปีที่เริ่ม ${pVal(st.ht_year, '........')}</div>
-        </div>
-
-        <div class="p-box">
-          <div class="p-title"><span>3. บุหรี่ &amp; 4. สุรา</span><span class="p-badge">${escapeHtml([c.smoke_code, c.alcohol_code].filter(Boolean).join(' / ') || 'รหัสคัดกรอง')}</span></div>
-          <div><strong>บุหรี่:</strong> ${pCheck(st.smoke_status === 'ไม่สูบ ไม่เคยสูบบุหรี่', 'ไม่เคยสูบ (1B52)')} ${pCheck(st.smoke_status === 'ไม่สูบ เคยสูบบุหรี่แต่เลิกแล้ว', 'เลิกแล้ว (1B51)')} ${pCheck((st.smoke_status || '').startsWith('สูบ'), 'สูบ: ' + (c.smoke_detail || '............'))}</div>
-          <div><strong>สุรา:</strong> ${pCheck(st.alcohol_status === 'ไม่ดื่ม', 'ไม่ดื่ม (1B600)')} ${pCheck(st.alcohol_status === 'เคยดื่มแต่เลิกแล้ว เกิน 1 ปี', 'เลิก >1 ปี (1B601)')} ${pCheck(['นานๆครั้ง','เป็นครั้งคราว','เป็นประจำ','ไม่ทราบ'].includes(st.alcohol_status), 'ดื่ม/ไม่ทราบ (' + (st.alcohol_status || '......') + ')')}</div>
-        </div>
-
-        <div class="p-box">
-          <div class="p-title"><span>5. ภาวะซึมเศร้า (2Q)</span><span class="p-badge">${escapeHtml(c.dep_result || 'ปกติ / ผิดปกติ')}</span></div>
-          <div>1) หดหู่ เศร้า ท้อแท้ (2 สัปดาห์): ${pCheck(st.dep_q1 === 'ไม่มี', 'ไม่มี')} ${pCheck(st.dep_q1 === 'มี', 'มี')}</div>
-          <div>2) เบื่อ ทำอะไรไม่เพลิดเพลิน (2 สัปดาห์): ${pCheck(st.dep_q2 === 'ไม่มี', 'ไม่มี')} ${pCheck(st.dep_q2 === 'มี', 'มี')}</div>
-          <div>3) ทุกข์ใจจนไม่อยากมีชีวิตอยู่ (1 เดือน): ${pCheck(st.dep_q3 === 'ไม่มี', 'ไม่มี')} ${pCheck(st.dep_q3 === 'มี', 'มี')} &nbsp; ${pCheck(st.dep_existing, 'คนไข้เดิม')}</div>
-        </div>
-
-        <div class="p-box">
-          <div class="p-title"><span>6. ทดสอบสภาพสมอง (Mini-Cog)</span><span class="p-badge">${escapeHtml(c.cog_result || 'ปกติ / ผิดปกติ')}</span></div>
-          <div style="display:flex;gap:10px;align-items:center;">
-            <div style="flex-shrink:0;">${clockHtml}</div>
-            <div style="flex:1;font-size:8.4pt;">
-              <div><strong>วาดนาฬิกาเวลา 11.10 น.:</strong></div>
-              <div>${pCheck(st.cog_clock_num, 'ใส่ตัวเลขได้ (1 คะแนน)')}</div>
-              <div>${pCheck(st.cog_clock_hand, 'ใส่เข็ม 11.10 น. ถูก (1 คะแนน)')}</div>
-              <div style="margin-top:3px;"><strong>ทวน 3 คำ:</strong> ${pCheck((st.cog_words || []).includes('หลานสาว'), 'หลานสาว')} ${pCheck((st.cog_words || []).includes('สวรรค์'), 'สวรรค์')} ${pCheck((st.cog_words || []).includes('ภูเขา'), 'ภูเขา')}</div>
-              <div>คะแนนนาฬิกา: ${pVal(c.cog_clock_score !== '' && c.cog_clock_score !== undefined ? String(c.cog_clock_score) : '', '....')}/2 &nbsp;|&nbsp; ทวนคำ: ${pVal(c.cog_recall_score !== '' && c.cog_recall_score !== undefined ? String(c.cog_recall_score) : '', '....')}/3</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="p-page-break"></div>
-
-        <div class="p-box">
-          <div class="p-title"><span>7. การคัดกรองข้อเข่า (ปวดเข่าใน 1 เดือนที่ผ่านมา)</span><span class="p-badge">${escapeHtml(c.knee_result || 'ปกติ / เสี่ยง')}</span></div>
-          <div>
-            ${pCheck(st.knee_status === 'ปกติ', 'ไม่ปวดเข่า / ปวดนานๆ ครั้ง - ปกติ (1B1270)')}
-            ${pCheck(st.knee_status && st.knee_status !== 'ปกติ', 'ปวดเข่า - เสี่ยงข้อเข่าเสื่อม')}
-          </div>
-        </div>
-
-        <div class="p-box">
-          <div class="p-title"><span>8. กิจวัตรประจำวัน (Barthel ADL)</span><span class="p-badge">${isBlank ? 'รวม .... / 20 คะแนน' : escapeHtml((c.adl_score !== '' ? c.adl_score : '-') + '/20 ' + (c.adl_group || ''))}</span></div>
+          <div class="p-title"><span>8. กิจวัตรประจำวัน (Barthel ADL)</span><span class="p-badge">${adlBadge}</span></div>
           <table class="p-table">
             <tbody>${adlRowsHtml}</tbody>
           </table>
         </div>
 
         <div class="p-box">
-          <div class="p-title"><span>9. คัดกรองวัณโรคปอด (Z111)</span><span class="p-badge">${isBlank ? 'รวม .... คะแนน (≥3 เสี่ยง)' : escapeHtml(c.tb_score + ' คะแนน - ' + (c.tb_result || ''))}</span></div>
+          <div class="p-title"><span>9. คัดกรองวัณโรคปอด (Z111)</span><span class="p-badge">${tbBadge}</span></div>
           <div style="font-size:8pt;margin-bottom:3px;padding-bottom:3px;border-bottom:1px dashed #cbd5e1;">
             <strong>9.1 กลุ่มเสี่ยงวัณโรค:</strong>
             <div style="column-count:2;margin-top:2px;">${tbRiskHtml}</div>
@@ -2199,7 +2164,7 @@
         </div>
 
         <div class="p-box">
-          <div class="p-title"><span>10. การคัดกรองมะเร็งเต้านม (เฉพาะผู้หญิง)</span><span class="p-badge">${isBlank ? 'ปกติ / พบก้อน' : escapeHtml(st.gender === 'หญิง' ? (st.breast_lump === 'มี' ? 'พบก้อน-ส่งต่อ' : (st.breast_lump === 'ไม่มี' ? 'ไม่พบก้อน' : '-')) : 'ไม่ประเมิน (เพศชาย)')}</span></div>
+          <div class="p-title"><span>10. การคัดกรองมะเร็งเต้านม (เฉพาะผู้หญิง)</span><span class="p-badge">${escapeHtml(breastBadge)}</span></div>
           <div>
             1) ตรวจเต้านมด้วยตนเอง (1 เดือน): ${pCheck(st.breast_self === 'ไม่เคย', 'ไม่เคย')} ${pCheck(st.breast_self === 'เคย', 'เคย')} &nbsp;&nbsp;
             2) พบก้อนที่เต้านม: ${pCheck(st.breast_lump === 'ไม่มี', 'ไม่มี')} ${pCheck(st.breast_lump === 'มี', 'มี (ส่งต่อ)')}
@@ -2218,7 +2183,7 @@
 
         <div class="p-box" style="border-color:#0f766e;">
           <div class="p-title"><span>สรุปความผิดปกติ / รายการส่งต่อ</span></div>
-          <div style="min-height:22px;font-size:8.5pt;">${isBlank ? '........................................................................................................................' : escapeHtml(c.referral_summary || 'ปกติทั้งหมด')}</div>
+          <div style="min-height:34px;font-size:8.5pt;">${summaryHtml}</div>
         </div>
       `;
 

@@ -2090,24 +2090,95 @@
       const clockHtml = isBlank
         ? buildBlankClockSVG()
         : `<img src="${canvas.toDataURL('image/png')}" alt="ภาพวาดนาฬิกา" style="width:55mm;height:55mm;display:block;border:1.2px solid #94a3b8;border-radius:8px;background:#fff;">`;
-// ... existing code ... -->
-        <div class="p-box">
-          <div class="p-title"><span>6. การทดสอบสภาพสมอง (Mini-Cog)</span><span class="p-badge">${cogBadge}</span></div>
-          <div style="display:flex;gap:10px;align-items:center;font-size:8pt;">
-            <div style="flex-shrink:0;">${clockHtml}</div>
-            <div style="flex:1;line-height:1.45;">
-              <div><strong>ขั้นที่ 1:</strong> จำ 3 คำ<br>“หลานสาว &nbsp; สวรรค์ &nbsp; ภูเขา”</div>
-              <div style="margin-top:4px;"><strong>ขั้นที่ 2 (วาดเข็ม 11.10 น.):</strong><br>
-                ${pCheck(st.cog_clock_num, 'ตัวเลขถูก (1)')}<br>
-                ${pCheck(st.cog_clock_hand, 'เข็ม 11.10 น. ถูก (1)')}
-              </div>
-              <div style="margin-top:4px;"><strong>ขั้นที่ 3 (ทวนคำ):</strong><br>
-                ${pCheck((st.cog_words || []).includes('หลานสาว'), 'หลานสาว')}
-                ${pCheck((st.cog_words || []).includes('สวรรค์'), 'สวรรค์')}<br>
-                ${pCheck((st.cog_words || []).includes('ภูเขา'), 'ภูเขา')}
-              </div>
-              <div style="margin-top:4px;font-size:7.3pt;color:#475569;">(เกณฑ์ผ่าน: นาฬิกา 2 คะแนน และทวนคำ ≥ 2 คะแนน)</div>
-            </div>
+
+      const adlRowsHtml = ADL_ITEMS.map((item, idx) => {
+        const key = `adl${idx + 1}`;
+        const chosen = st.adl ? st.adl[key] : '';
+        const optsText = item.opts.map(([score, label]) => {
+          const isSel = chosen !== '' && String(chosen) === String(score);
+          return `${isSel ? '☑' : '☐'} ${escapeHtml(label)}`;
+        }).join(' &nbsp; ');
+        return `<tr><td style="width:44%;">${escapeHtml(item.q)}</td><td>${optsText}</td></tr>`;
+      }).join('');
+
+      const tbRiskList = [
+        '(1) ผู้สัมผัสผู้ป่วยวัณโรคปอด',
+        '(2) ผู้ต้องขังในเรือนจำ',
+        '(3) ผู้ติดเชื้อ HIV',
+        '(4.1) ผู้ป่วยเบาหวานที่ควบคุมระดับน้ำตาลไม่ได้',
+        '(4.2) ผู้ป่วยโรคไตเรื้อรัง',
+        '(5.1) ผู้สูงอายุที่มีโรคปอดอุดกั้นเรื้อรัง (COPD)',
+        '(5.2) ผู้สูงอายุที่มีโรคเบาหวาน',
+        '(6) ผู้ใช้สารเสพติด',
+        '(7) บุคลากรสาธารณสุข',
+        '(8) ผู้ป่วยติดเตียง',
+        '(9) ผู้ที่เคยเป็นวัณโรค'
+      ];
+      const tbRiskHtml = tbRiskList.map(label => {
+        const checked = (st.tb_risk_groups || []).includes(label);
+        return `<div style="break-inside:avoid;">${pCheck(checked, label)}</div>`;
+      }).join('');
+
+      const tbSymList = [
+        'ไอทุกวันเกิน 2 สัปดาห์ (+3)',
+        'ไอเป็นเลือดใน 1 เดือน (+3)',
+        'ไอน้อยกว่า 2 สัปดาห์ (+2)',
+        'น้ำหนักลดไม่ทราบสาเหตุ (+1)',
+        'มีไข้ทุกวันนาน 1 สัปดาห์ (+1)',
+        'เหงื่อออกมากผิดปกติตอนกลางคืน (+1)'
+      ];
+      const tbSymKeys = [
+        'ไอทุกวันเกิน 2 สัปดาห์',
+        'ไอเป็นเลือดใน 1 เดือน',
+        'ไอน้อยกว่า 2 สัปดาห์',
+        'น้ำหนักลดไม่ทราบสาเหตุ',
+        'มีไข้ทุกวันนาน 1 สัปดาห์',
+        'เหงื่อออกมากผิดปกติตอนกลางคืน'
+      ];
+      const tbHtml = tbSymList.map((label, i) => {
+        const checked = (st.tb_items || []).includes(tbSymKeys[i]);
+        return `<div style="break-inside:avoid;">${pCheck(checked, label)}</div>`;
+      }).join('');
+
+      const cogBadge = isBlank
+        ? 'นาฬิกา .../2 | ทวนคำ .../3'
+        : (c.cog_result ? `${c.cog_result} (${c.cog_clock_score || 0}/2, ${c.cog_recall_score || 0}/3)` : 'รอประเมิน');
+      const adlBadge = isBlank
+        ? 'รวม ...... / 20 คะแนน'
+        : (c.adl_score !== '' ? `${c.adl_score}/20 (${c.adl_group || ''})` : 'รวม ...... / 20 คะแนน');
+      const tbBadge = isBlank
+        ? 'รวม ...... คะแนน'
+        : (c.tb_result ? `${c.tb_score || 0} คะแนน - ${c.tb_result}` : 'รวม ...... คะแนน');
+      const breastBadge = isBlank
+        ? 'ปกติ / พบก้อน'
+        : (c.breast_lump && c.breast_lump !== '-' ? (c.breast_lump === 'มี' ? 'พบก้อน-ส่งต่อ' : 'ไม่พบก้อน') : 'ปกติ / พบก้อน');
+
+      const summaryHtml = isBlank || !c.referral_summary
+        ? '<div style="border-bottom:1px dashed #94a3b8;height:18px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed #94a3b8;height:18px;"></div>'
+        : escapeHtml(c.referral_summary).replace(/ ; /g, '<br>• ');
+
+      const html = `
+        <div class="p-box" style="border-color:#0f766e;">
+          <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0f766e;padding-bottom:3px;margin-bottom:4px;">
+            <strong style="font-size:10.5pt;color:#0f766e;">แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป ${isBlank ? '(ฟอร์มเปล่า)' : ''}</strong>
+            <span style="font-size:8pt;color:#475569;">วันที่: ${pVal(st.screen_date, '..../..../....')}</span>
+          </div>
+          <div style="font-size:8.2pt;line-height:1.5;">
+            ผู้คัดกรอง: ${pVal(st.screener, '....................')} &nbsp;
+            HN: ${pVal(st.hn, '..........')} &nbsp;
+            ชื่อ-สกุล: ${pVal(st.fullname, '........................')} &nbsp;
+            เพศ: ${pCheck(st.gender === 'ชาย', 'ชาย')} ${pCheck(st.gender === 'หญิง', 'หญิง')} &nbsp;
+            อายุ: ${pVal(st.age, '....')} ปี<br>
+            เลขบัตร: ${pVal(st.cid, '.............')} &nbsp;
+            โทร: ${pVal(st.phone, '..........')} &nbsp;
+            ที่อยู่: บ้านเลขที่ ${pVal(st.house_no, '......')} หมู่ ${pVal(st.moo, '...')} ต.${pVal(st.tambon, '..........')}<br>
+            นน.: ${pVal(st.weight, '....')} กก. &nbsp;
+            สส.: ${pVal(st.height, '....')} ซม. &nbsp;
+            รอบพุง: ${pVal(st.waist, '....')} ซม. &nbsp;
+            BMI: ${pVal(c.bmi, '....')}<br>
+            สังคม: ${pCheck(st.social_living === 'อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย', 'อยู่คนเดียว/ไม่มีผู้ดูแล')}
+            ${pCheck(st.social_housing === 'ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ', 'ที่อยู่ไม่ปลอดภัย')}
+            ${pCheck(st.social_income === 'ไม่เพียงพอ', 'รายได้ไม่เพียงพอ')}
           </div>
         </div>
 
@@ -2172,7 +2243,7 @@
             <div style="flex-shrink:0;">${clockHtml}</div>
             <div style="flex:1;">
               <div><strong>ขั้นที่ 1:</strong> จำ 3 คำ “หลานสาว สวรรค์ ภูเขา”</div>
-              <div><strong>ขั้นที่ 2 (วาดนาฬิกา 11.10 น.):</strong><br>
+              <div><strong>ขั้นที่ 2 (วาดเข็ม 11.10 น.):</strong><br>
                 ${pCheck(st.cog_clock_num, 'ตัวเลขถูก (1)')} ${pCheck(st.cog_clock_hand, 'เข็ม 11.10 น. ถูก (1)')}
               </div>
               <div><strong>ขั้นที่ 3 (ทวนคำ):</strong>

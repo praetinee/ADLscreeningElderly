@@ -81,17 +81,17 @@
       .p-box {
         border: 1px solid #475569;
         border-radius: 5px;
-        padding: 5px 7px;
-        margin-bottom: 5px;
+        padding: 4px 6px;
+        margin-bottom: 4px;
         break-inside: avoid;
       }
       .p-title {
         font-weight: 700;
-        font-size: 9.5pt;
+        font-size: 9pt;
         color: #0f766e;
         border-bottom: 1px solid #cbd5e1;
-        padding-bottom: 2px;
-        margin-bottom: 4px;
+        padding-bottom: 1.5px;
+        margin-bottom: 3px;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -2048,17 +2048,26 @@
     // 11. ระบบจัดหน้าและสั่งพิมพ์แบบคัดกรองขนาดกระดาษ A5 (ฟอร์มเปล่า / มีข้อมูล)
     // =========================================================================
     function buildBlankClockSVG() {
+      let ticks = '';
+      for (let i = 0; i < 60; i++) {
+        const ang = (i * 6 - 90) * (Math.PI / 180);
+        const isMajor = i % 5 === 0;
+        const dx = (90 + Math.cos(ang) * 53).toFixed(1);
+        const dy = (90 + Math.sin(ang) * 53).toFixed(1);
+        ticks += `<circle cx="${dx}" cy="${dy}" r="${isMajor ? 1.5 : 0.7}" fill="${isMajor ? '#475569' : '#94a3b8'}"/>`;
+      }
       let nums = '';
       for (let n = 1; n <= 12; n++) {
         const ang = (n * 30 - 90) * (Math.PI / 180);
-        const x = (60 + Math.cos(ang) * 43).toFixed(1);
-        const y = (60 + Math.sin(ang) * 43).toFixed(1);
-        nums += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="9" font-weight="600" fill="#1e293b">${n}</text>`;
+        const x = (90 + Math.cos(ang) * 68).toFixed(1);
+        const y = (90 + Math.sin(ang) * 68).toFixed(1);
+        nums += `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#0f172a">${n}</text>`;
       }
-      return `<svg width="96" height="96" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #cbd5e1;border-radius:6px;background:#fff;">
-        <circle cx="60" cy="60" r="54" fill="#fff" stroke="#334155" stroke-width="1.5"/>
+      return `<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" style="width:55mm;height:55mm;display:block;border:1.2px solid #94a3b8;border-radius:8px;background:#fff;">
+        <circle cx="90" cy="90" r="82" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+        ${ticks}
         ${nums}
-        <circle cx="60" cy="60" r="2.2" fill="#334155"/>
+        <circle cx="90" cy="90" r="3" fill="#0f172a"/>
       </svg>`;
     }
 
@@ -2080,102 +2089,24 @@
 
       const clockHtml = isBlank
         ? buildBlankClockSVG()
-        : `<img src="${canvas.toDataURL('image/png')}" alt="ภาพวาดนาฬิกา" style="width:96px;height:96px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;">`;
-
-      const adlRowsHtml = ADL_ITEMS.map(item => {
-        const picked = !isBlank && st.adl ? st.adl[item.id] : '';
-        const optsHtml = item.opts.map(([sc, lbl]) => pCheck(picked !== '' && String(picked) === String(sc), lbl)).join(' ');
-        return `<tr><td style="width:36%;font-weight:600;">${escapeHtml(item.q)}</td><td>${optsHtml}</td></tr>`;
-      }).join('');
-
-      const tbRiskList = [
-        '(1) ผู้สัมผัสผู้ป่วยวัณโรคปอด',
-        '(2) ผู้ต้องขังในเรือนจำ',
-        '(3) ผู้ติดเชื้อ HIV',
-        '(4.1) ผู้ป่วยเบาหวานที่ควบคุมระดับน้ำตาลไม่ได้',
-        '(4.2) ผู้ป่วยโรคไตเรื้อรัง',
-        '(5.1) ผู้สูงอายุที่มีโรคปอดอุดกั้นเรื้อรัง (COPD)',
-        '(5.2) ผู้สูงอายุที่มีโรคเบาหวาน',
-        '(6) ผู้ใช้สารเสพติด',
-        '(7) บุคลากรสาธารณสุข',
-        '(8) ผู้ป่วยติดเตียง',
-        '(9) ผู้ที่เคยเป็นวัณโรค'
-      ];
-      const tbRiskHtml = tbRiskList.map(v =>
-        pCheck(!isBlank && (st.tb_risk_groups || []).includes(v), v)
-      ).join('<br>');
-
-      const tbList = [
-        ['ไอทุกวันเกิน 2 สัปดาห์', 'ไอทุกวัน เกิน 2 สัปดาห์ (+3)'],
-        ['ไอเป็นเลือดใน 1 เดือน', 'ไอเป็นเลือด ใน 1 เดือน (+3)'],
-        ['ไอน้อยกว่า 2 สัปดาห์', 'ไอน้อยกว่า 2 สัปดาห์ (+2)'],
-        ['น้ำหนักลดไม่ทราบสาเหตุ', 'น้ำหนักลดไม่ทราบสาเหตุ (+1)'],
-        ['มีไข้ทุกวันนาน 1 สัปดาห์', 'มีไข้ทุกวันนาน 1 สัปดาห์ (+1)'],
-        ['เหงื่อออกมากผิดปกติตอนกลางคืน', 'เหงื่อออกมากตอนกลางคืน (+1)']
-      ];
-      const tbHtml = tbList.map(([v, label]) =>
-        pCheck(!isBlank && (st.tb_items || []).includes(v), label)
-      ).join('<br>');
-
-      // จัดการป้ายคะแนนและช่องสรุปให้เป็นช่องว่าง/เส้นประ หากยังไม่ได้กรอกผลการประเมิน
-      const adlBadge = (isBlank || c.adl_score === '' || c.adl_score === undefined)
-        ? 'รวม ...... / 20 คะแนน'
-        : escapeHtml(`${c.adl_score}/20 ${c.adl_group || ''}`);
-
-      const tbBadge = (isBlank || c.tb_score === '' || c.tb_score === undefined)
-        ? 'รวม ...... คะแนน (≥3 เสี่ยง)'
-        : escapeHtml(`${c.tb_score} คะแนน - ${c.tb_result || ''}`);
-
-      let breastBadge = 'ปกติ / พบก้อน';
-      if (!isBlank && st.gender === 'ชาย') {
-        breastBadge = 'ไม่ประเมิน (เพศชาย)';
-      } else if (!isBlank && st.gender === 'หญิง') {
-        if (st.breast_lump === 'มี') breastBadge = 'พบก้อน-ส่งต่อ';
-        else if (st.breast_lump === 'ไม่มี') breastBadge = 'ไม่พบก้อน';
-      }
-
-      const summaryHtml = (!isBlank && c.referral_summary)
-        ? escapeHtml(c.referral_summary)
-        : '<div style="border-bottom:1px dotted #94a3b8;height:16px;"></div><div style="border-bottom:1px dotted #94a3b8;height:16px;"></div>';
-
-      const cogBadge = (isBlank || c.cog_clock_score === '' || c.cog_clock_score === undefined)
-        ? 'นาฬิกา .../2 | ทวนคำ .../3'
-        : escapeHtml(`นาฬิกา ${c.cog_clock_score}/2 | ทวนคำ ${c.cog_recall_score}/3 (${c.cog_result || ''})`);
-
-      const html = `
-        <!-- หน้าที่ 1: ข้อมูลทั่วไป + สังคม + ข้อ 1-7 -->
-        <div style="text-align:center;border-bottom:2px solid #0f766e;padding-bottom:4px;margin-bottom:5px;">
-          <div style="font-size:11.5pt;font-weight:700;color:#0f766e;">แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป</div>
-          <div style="font-size:8.5pt;">วันที่คัดกรอง ${pVal(st.screen_date, '......../......../........')} &nbsp;&nbsp; ผู้คัดกรอง ${pVal(st.screener, '..............................')}</div>
-        </div>
-
+        : `<img src="${canvas.toDataURL('image/png')}" alt="ภาพวาดนาฬิกา" style="width:55mm;height:55mm;display:block;border:1.2px solid #94a3b8;border-radius:8px;background:#fff;">`;
+// ... existing code ... -->
         <div class="p-box">
-          <div class="p-title"><span>ข้อมูลทั่วไปและข้อมูลทางสังคม</span></div>
-          <div style="font-size:8.3pt;line-height:1.4;">
-            <div>
-              ชื่อ-สกุล ${pVal(st.fullname, '........................................')} &nbsp;
-              เพศ ${pCheck(st.gender === 'ชาย', 'ชาย')}${pCheck(st.gender === 'หญิง', 'หญิง')}
-              อายุ ${pVal(st.age, '......')} ปี
-            </div>
-            <div>
-              HN ${pVal(st.hn, '................')} &nbsp;
-              เลขบัตรประชาชน ${pVal(st.cid, '............................')} &nbsp;
-              โทร ${pVal(st.phone, '......................')}
-            </div>
-            <div>
-              บ้านเลขที่ ${pVal(st.house_no, '............')} &nbsp;
-              หมู่ ${pVal(st.moo, '......')} &nbsp;
-              ตำบล ${pVal(st.tambon, '......................')}
-            </div>
-            <div>
-              น้ำหนัก ${pVal(st.weight, '........')} กก. &nbsp;
-              ส่วนสูง ${pVal(st.height, '........')} ซม. &nbsp;
-              รอบพุง ${pVal(st.waist, '........')} ซม. &nbsp;
-              BMI ${pVal(c.bmi, '........')}
-            </div>
-            <div style="margin-top:3px;padding-top:3px;border-top:1px dashed #cbd5e1;font-size:8pt;">
-              <div><strong>สังคม 1) การอยู่อาศัย:</strong> ${pCheck(st.social_living === 'ไม่ได้อยู่คนเดียว หรือมีคนดูแลเมื่อเจ็บป่วย', 'มีคนดูแล')} ${pCheck(st.social_living === 'อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย', 'อยู่คนเดียว/ไม่มีคนดูแล')}</div>
-              <div><strong>2) ที่อยู่อาศัย:</strong> ${pCheck(st.social_housing === 'มั่นคงแข็งแรง หรือไม่มั่นคงแต่ไม่มีผลต่อความปลอดภัยในชีวิตและสุขภาพ', 'มั่นคง/ปลอดภัย')} ${pCheck(st.social_housing === 'ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ', 'ไม่มี/ไม่ปลอดภัย')} &nbsp; <strong>3) รายได้:</strong> ${pCheck(st.social_income === 'เพียงพอ', 'เพียงพอ')} ${pCheck(st.social_income === 'ไม่เพียงพอ', 'ไม่เพียงพอ')}</div>
+          <div class="p-title"><span>6. การทดสอบสภาพสมอง (Mini-Cog)</span><span class="p-badge">${cogBadge}</span></div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:8pt;">
+            <div style="flex-shrink:0;">${clockHtml}</div>
+            <div style="flex:1;line-height:1.45;">
+              <div><strong>ขั้นที่ 1:</strong> จำ 3 คำ<br>“หลานสาว &nbsp; สวรรค์ &nbsp; ภูเขา”</div>
+              <div style="margin-top:4px;"><strong>ขั้นที่ 2 (วาดเข็ม 11.10 น.):</strong><br>
+                ${pCheck(st.cog_clock_num, 'ตัวเลขถูก (1)')}<br>
+                ${pCheck(st.cog_clock_hand, 'เข็ม 11.10 น. ถูก (1)')}
+              </div>
+              <div style="margin-top:4px;"><strong>ขั้นที่ 3 (ทวนคำ):</strong><br>
+                ${pCheck((st.cog_words || []).includes('หลานสาว'), 'หลานสาว')}
+                ${pCheck((st.cog_words || []).includes('สวรรค์'), 'สวรรค์')}<br>
+                ${pCheck((st.cog_words || []).includes('ภูเขา'), 'ภูเขา')}
+              </div>
+              <div style="margin-top:4px;font-size:7.3pt;color:#475569;">(เกณฑ์ผ่าน: นาฬิกา 2 คะแนน และทวนคำ ≥ 2 คะแนน)</div>
             </div>
           </div>
         </div>

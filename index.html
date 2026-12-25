@@ -2138,11 +2138,132 @@
         ? escapeHtml(c.referral_summary)
         : '<div style="border-bottom:1px dotted #94a3b8;height:16px;"></div><div style="border-bottom:1px dotted #94a3b8;height:16px;"></div>';
 
+      const cogBadge = (isBlank || c.cog_clock_score === '' || c.cog_clock_score === undefined)
+        ? 'นาฬิกา .../2 | ทวนคำ .../3'
+        : escapeHtml(`นาฬิกา ${c.cog_clock_score}/2 | ทวนคำ ${c.cog_recall_score}/3 (${c.cog_result || ''})`);
+
       const html = `
-        <div style="text-align:center;border-bottom:2px solid #0f766e;padding-bottom:4px;margin-bottom:6px;">
+        <!-- หน้าที่ 1: ข้อมูลทั่วไป + สังคม + ข้อ 1-7 -->
+        <div style="text-align:center;border-bottom:2px solid #0f766e;padding-bottom:4px;margin-bottom:5px;">
           <div style="font-size:11.5pt;font-weight:700;color:#0f766e;">แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป</div>
           <div style="font-size:8.5pt;">วันที่คัดกรอง ${pVal(st.screen_date, '......../......../........')} &nbsp;&nbsp; ผู้คัดกรอง ${pVal(st.screener, '..............................')}</div>
         </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>ข้อมูลทั่วไปและข้อมูลทางสังคม</span></div>
+          <div style="font-size:8.3pt;line-height:1.4;">
+            <div>
+              ชื่อ-สกุล ${pVal(st.fullname, '........................................')} &nbsp;
+              เพศ ${pCheck(st.gender === 'ชาย', 'ชาย')}${pCheck(st.gender === 'หญิง', 'หญิง')}
+              อายุ ${pVal(st.age, '......')} ปี
+            </div>
+            <div>
+              HN ${pVal(st.hn, '................')} &nbsp;
+              เลขบัตรประชาชน ${pVal(st.cid, '............................')} &nbsp;
+              โทร ${pVal(st.phone, '......................')}
+            </div>
+            <div>
+              บ้านเลขที่ ${pVal(st.house_no, '............')} &nbsp;
+              หมู่ ${pVal(st.moo, '......')} &nbsp;
+              ตำบล ${pVal(st.tambon, '......................')}
+            </div>
+            <div>
+              น้ำหนัก ${pVal(st.weight, '........')} กก. &nbsp;
+              ส่วนสูง ${pVal(st.height, '........')} ซม. &nbsp;
+              รอบพุง ${pVal(st.waist, '........')} ซม. &nbsp;
+              BMI ${pVal(c.bmi, '........')}
+            </div>
+            <div style="margin-top:3px;padding-top:3px;border-top:1px dashed #cbd5e1;font-size:8pt;">
+              <div><strong>สังคม 1) การอยู่อาศัย:</strong> ${pCheck(st.social_living === 'ไม่ได้อยู่คนเดียว หรือมีคนดูแลเมื่อเจ็บป่วย', 'มีคนดูแล')} ${pCheck(st.social_living === 'อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย', 'อยู่คนเดียว/ไม่มีคนดูแล')}</div>
+              <div><strong>2) ที่อยู่อาศัย:</strong> ${pCheck(st.social_housing === 'มั่นคงแข็งแรง หรือไม่มั่นคงแต่ไม่มีผลต่อความปลอดภัยในชีวิตและสุขภาพ', 'มั่นคง/ปลอดภัย')} ${pCheck(st.social_housing === 'ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ', 'ไม่มี/ไม่ปลอดภัย')} &nbsp; <strong>3) รายได้:</strong> ${pCheck(st.social_income === 'เพียงพอ', 'เพียงพอ')} ${pCheck(st.social_income === 'ไม่เพียงพอ', 'ไม่เพียงพอ')}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>1. โรคเบาหวาน</span><span class="p-badge">${escapeHtml(c.dm_result || 'ปกติ / เสี่ยง / สงสัย')}</span></div>
+          <div style="font-size:8.2pt;">
+            ${pCheck(st.dm_fasting_type === 'งดอาหารก่อนตรวจ 8 ชั่วโมงขึ้นไป', 'งดอาหาร ≥ 8 ชม.')}
+            ${pCheck(st.dm_fasting_type === 'หลังรับประทานอาหาร', 'หลังอาหาร')} ${pVal(st.dm_hours, '....')} ชม. &nbsp;
+            DTX ${pVal(st.dm_dtx, '........')} mg% &nbsp;
+            ${pCheck(st.dm_treated, 'รักษาเดิม รพ.')} ${pVal(st.dm_hosp, '..............')} ปี ${pVal(st.dm_year, '......')}
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>2. โรคความดันโลหิตสูง</span><span class="p-badge">${escapeHtml(c.ht_result || 'ปกติ / ผิดปกติ')}</span></div>
+          <div style="font-size:8.2pt;">
+            ครั้งที่ 1: ${pVal(st.sbp1, '....')}/${pVal(st.dbp1, '....')} &nbsp;
+            ครั้งที่ 2: ${pVal(st.sbp2, '....')}/${pVal(st.dbp2, '....')} &nbsp;
+            เฉลี่ย: ${pVal(c.ht_avg, '..../....')} มม.ปรอท &nbsp;
+            ${pCheck(st.ht_treated, 'รักษาเดิม รพ.')} ${pVal(st.ht_hosp, '..............')} ปี ${pVal(st.ht_year, '......')}
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>3. บุหรี่</span><span class="p-badge">${escapeHtml(c.smoke_code ? 'รหัส ' + c.smoke_code : 'รหัส ............')}</span></div>
+          <div style="font-size:8pt;">
+            ${pCheck(st.smoke_status === 'ไม่สูบ ไม่เคยสูบบุหรี่', 'ไม่เคยสูบ (1B52)')}
+            ${pCheck(st.smoke_status === 'ไม่สูบ เคยสูบบุหรี่แต่เลิกแล้ว', 'เลิกแล้ว (1B51)')}
+            ${pCheck(st.smoke_status === 'สูบ-นานๆครั้ง', 'สูบนานๆครั้ง')}
+            ${pCheck(st.smoke_status === 'สูบ-เป็นครั้งคราว', 'เป็นครั้งคราว')}
+            ${pCheck(st.smoke_status === 'สูบ-เป็นประจำ', 'เป็นประจำ')}
+            <div style="margin-top:2px;">
+              ปริมาณ: ${pCheck(st.smoke_qty === 'สูบ 1-10 มวน/วัน', '1-10 มวน')} ${pCheck(st.smoke_qty === 'สูบ 11-19 มวน/วัน', '11-19 มวน')} ${pCheck(st.smoke_qty === 'สูบ 20 มวนขึ้นไป/วัน', '≥20 มวน')}
+              มวนแรก: ${pCheck(st.smoke_first === 'มวนแรก < 30 นาที', '<30 นาที')} ${pCheck(st.smoke_first === 'มวนแรก 30-59 นาที', '30-59 นาที')} ${pCheck(st.smoke_first === 'มวนแรก >= 1 ชม.', '≥1 ชม.')}
+            </div>
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>4. สุรา</span><span class="p-badge">${escapeHtml(c.alcohol_code ? 'รหัส ' + c.alcohol_code : 'รหัส ............')}</span></div>
+          <div style="font-size:8pt;">
+            ${pCheck(st.alcohol_status === 'ไม่ดื่ม', 'ไม่ดื่ม (1B600)')}
+            ${pCheck(st.alcohol_status === 'เคยดื่มแต่เลิกแล้ว เกิน 1 ปี', 'เลิกเกิน 1 ปี (1B601)')}
+            ${pCheck(st.alcohol_status === 'นานๆครั้ง', 'นานๆครั้ง')}
+            ${pCheck(st.alcohol_status === 'เป็นครั้งคราว', 'เป็นครั้งคราว')}
+            ${pCheck(st.alcohol_status === 'เป็นประจำ', 'เป็นประจำ')}
+            ${pCheck(st.alcohol_status === 'ไม่ทราบ', 'ไม่ทราบ')}
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>5. ภาวะซึมเศร้า (2Q)</span><span class="p-badge">${escapeHtml(c.dep_result ? c.dep_result + (c.dep_code ? ' [' + c.dep_code + ']' : '') : 'ปกติ / ผิดปกติ')}</span></div>
+          <div style="font-size:8pt;">
+            <div>1) หดหู่/เศร้า/ท้อแท้ (2 สัปดาห์): ${pCheck(st.dep_q1 === 'ไม่มี', 'ไม่มี')} ${pCheck(st.dep_q1 === 'มี', 'มี')} &nbsp;&nbsp; 2) เบื่อ ไม่เพลิดเพลิน: ${pCheck(st.dep_q2 === 'ไม่มี', 'ไม่มี')} ${pCheck(st.dep_q2 === 'มี', 'มี')}</div>
+            <div>3) ทุกข์ใจไม่อยากมีชีวิตอยู่ (1 เดือน): ${pCheck(st.dep_q3 === 'ไม่มี', 'ไม่มี')} ${pCheck(st.dep_q3 === 'มี', 'มี')} &nbsp;&nbsp; ${pCheck(st.dep_existing, 'ผู้ป่วยซึมเศร้าเดิม')}</div>
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>6. การทดสอบสภาพสมอง (Mini-Cog)</span><span class="p-badge">${cogBadge}</span></div>
+          <div style="display:flex;gap:8px;align-items:center;font-size:8pt;">
+            <div style="flex-shrink:0;">${clockHtml}</div>
+            <div style="flex:1;">
+              <div><strong>ขั้นที่ 1:</strong> จำ 3 คำ “หลานสาว สวรรค์ ภูเขา”</div>
+              <div><strong>ขั้นที่ 2 (วาดนาฬิกา 11.10 น.):</strong><br>
+                ${pCheck(st.cog_clock_num, 'ตัวเลขถูก (1)')} ${pCheck(st.cog_clock_hand, 'เข็ม 11.10 น. ถูก (1)')}
+              </div>
+              <div><strong>ขั้นที่ 3 (ทวนคำ):</strong>
+                ${pCheck((st.cog_words || []).includes('หลานสาว'), 'หลานสาว')}
+                ${pCheck((st.cog_words || []).includes('สวรรค์'), 'สวรรค์')}
+                ${pCheck((st.cog_words || []).includes('ภูเขา'), 'ภูเขา')}
+              </div>
+              <div style="font-size:7.5pt;color:#475569;">(เกณฑ์ผ่าน: นาฬิกา 2 คะแนน และทวนคำ ≥ 2 คะแนน)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>7. การคัดกรองข้อเข่า</span><span class="p-badge">${escapeHtml(c.knee_result || 'ปกติ / เสี่ยง')}</span></div>
+          <div style="font-size:8.2pt;">
+            ${pCheck(st.knee_status === 'ปกติ', 'ไม่ปวดเข่า / ปวดนานๆครั้ง - ปกติ (1B1270)')}
+            ${pCheck(st.knee_status === 'เสี่ยงต่อข้อเข่าเสื่อม (ส่งต่อประเมินที่ รพ.สต.)', 'ปวดเข่าทุกวัน - เสี่ยงข้อเข่าเสื่อม')}
+          </div>
+        </div>
+
+        <!-- ขึ้นหน้าที่ 2: ข้อ 8-11 + สรุปผล -->
+        <div class="p-page-break"></div>
 
         <div class="p-box">
           <div class="p-title"><span>8. กิจวัตรประจำวัน (Barthel ADL)</span><span class="p-badge">${adlBadge}</span></div>

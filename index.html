@@ -770,12 +770,12 @@
           <span class="block text-sm sm:text-base font-semibold text-slate-800 mb-2.5">ผลการประเมิน TUGT</span>
           <div class="flex flex-wrap gap-4 sm:gap-6 text-sm sm:text-base">
             <label class="inline-flex items-center gap-2 cursor-pointer px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-brand-50">
-              <input type="radio" name="tugt_status" value="< 30 วินาที">
-              <span class="font-medium">&lt; 30 วินาที</span>
+              <input type="radio" name="tugt_status" value="< 12 วินาที">
+              <span class="font-medium">&lt; 12 วินาที</span>
             </label>
             <label class="inline-flex items-center gap-2 cursor-pointer px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-rose-50">
-              <input type="radio" name="tugt_status" value="≥ 30 วินาที">
-              <span class="font-medium">≥ 30 วินาที</span>
+              <input type="radio" name="tugt_status" value="≥ 12 วินาที">
+              <span class="font-medium">≥ 12 วินาที</span>
             </label>
             <label class="inline-flex items-center gap-2 cursor-pointer px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-rose-50">
               <input type="radio" name="tugt_status" value="เดินไม่ได้">
@@ -789,8 +789,8 @@
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200">
             <div class="font-bold text-slate-800 mb-1">การพิจารณา</div>
             <ul class="list-disc pl-4 space-y-1 text-slate-600">
-              <li>ปกติผู้สูงอายุควรใช้เวลาน้อยกว่า 10 วินาที</li>
-              <li>ถ้าใช้เวลา <strong class="text-rose-700">“≥ 30 วินาที”</strong> แสดงว่า <strong>มีความเสี่ยงต่อภาวะหกล้ม</strong></li>
+              <li>ปกติผู้สูงอายุควรใช้เวลาน้อยกว่า 12 วินาที</li>
+              <li>ถ้าใช้เวลา <strong class="text-rose-700">“≥ 12 วินาที”</strong> แสดงว่า <strong>มีความเสี่ยงต่อภาวะหกล้ม</strong></li>
             </ul>
           </div>
           <div class="bg-amber-50 rounded-xl p-3.5 border border-amber-200">
@@ -1191,7 +1191,7 @@
         const sec = (totalSec % 60).toFixed(1);
         document.getElementById('tugt_min').value = min;
         document.getElementById('tugt_sec').value = sec;
-        const targetVal = totalSec >= 30 ? '≥ 30 วินาที' : '< 30 วินาที';
+        const targetVal = totalSec >= 12 ? '≥ 12 วินาที' : '< 12 วินาที';
         const r = document.querySelector(`input[name="tugt_status"][value="${targetVal}"]`);
         if (r) r.checked = true;
         updateAll();
@@ -1414,19 +1414,13 @@
       const tugtTimeStr = (tMin !== '' || tSec !== '') ? `${tMin || '0'} นาที ${tSec || '0'} วินาที` : '';
       const tugtStatus = radioVal('tugt_status');
       let tugtRes = '';
-      if (tugtStatus === '< 30 วินาที') {
-        const totalSec = (parseFloat(tMin) || 0) * 60 + (parseFloat(tSec) || 0);
-        if (tugtTimeStr && totalSec < 10) {
-          tugtRes = 'ปกติ (< 10 วินาที)';
-          setBadge('badge_tugt', tugtRes, 'ok');
-        } else {
-          tugtRes = 'ไม่เสี่ยงสูง (< 30 วินาที)';
-          setBadge('badge_tugt', tugtRes, 'ok');
-        }
-      } else if (tugtStatus === '≥ 30 วินาที') {
-        tugtRes = 'มีความเสี่ยงต่อภาวะหกล้ม (≥ 30 วินาที) แนะนำการป้องกันหกล้ม/ส่งต่อ';
-        setBadge('badge_tugt', 'เสี่ยงหกล้ม (≥30 วิ)', 'danger');
-        referrals.push(`10. หกล้ม (TUGT): มีความเสี่ยง (${tugtTimeStr || '≥ 30 วินาที'})`);
+      if (tugtStatus === '< 12 วินาที') {
+        tugtRes = 'ปกติ (< 12 วินาที)';
+        setBadge('badge_tugt', tugtRes, 'ok');
+      } else if (tugtStatus === '≥ 12 วินาที') {
+        tugtRes = 'มีความเสี่ยงต่อภาวะหกล้ม (≥ 12 วินาที) แนะนำการป้องกันหกล้ม/ส่งต่อ';
+        setBadge('badge_tugt', 'เสี่ยงหกล้ม (≥12 วิ)', 'danger');
+        referrals.push(`10. หกล้ม (TUGT): มีความเสี่ยง (${tugtTimeStr || '≥ 12 วินาที'})`);
       } else if (tugtStatus === 'เดินไม่ได้') {
         tugtRes = 'เดินไม่ได้ (มีความเสี่ยงต่อภาวะหกล้ม ให้คำแนะนำและดูแล)';
         setBadge('badge_tugt', 'เดินไม่ได้-เสี่ยงหกล้ม', 'danger');
@@ -2134,7 +2128,7 @@
         : (c.tb_result ? `${c.tb_score || 0} คะแนน - ${c.tb_result}` : 'รวม ...... คะแนน');
 
       const summaryHtml = isBlank || !c.referral_summary
-        ? '<div style="border-bottom:1px dashed #94a3b8;height:20px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed #94a3b8;height:20px;"></div>'
+        ? '<div style="border-bottom:1px dashed #94a3b8;height:26px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed #94a3b8;height:26px;"></div>'
         : escapeHtml(c.referral_summary).replace(/ ; /g, '<br>• ');
 
       const addrParts = [
@@ -2147,24 +2141,44 @@
         <div class="p-box" style="border-color:#0f766e;">
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0f766e;padding-bottom:3px;margin-bottom:5px;">
             <strong style="font-size:11pt;color:#0f766e;">แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป ${isBlank ? '(ฟอร์มเปล่า)' : ''}</strong>
-            <span style="font-size:8.5pt;color:#475569;">วันที่: ${pVal(st.screen_date, '..../..../....')}</span>
+            <span style="font-size:8.5pt;color:#475569;">วันที่: ${pVal(st.screen_date, '....../....../..........')}</span>
           </div>
-          <div style="font-size:8.7pt;line-height:1.55;">
-            ผู้คัดกรอง: ${pVal(st.screener, '....................')} &nbsp;
-            HN: ${pVal(st.hn, '..........')} &nbsp;
-            ชื่อ-สกุล: ${pVal(st.fullname, '........................')} &nbsp;
+          <div style="font-size:8.7pt;line-height:1.75;">
+            ผู้คัดกรอง: ${pVal(st.screener, '....................................')} &nbsp;
+            HN: ${pVal(st.hn, '....................')}<br>
+            ชื่อ-สกุล: ${pVal(st.fullname, '..................................................')} &nbsp;
             เพศ: ${pCheck(st.gender === 'ชาย', 'ชาย')} ${pCheck(st.gender === 'หญิง', 'หญิง')} &nbsp;
-            อายุ: ${pVal(st.age, '....')} ปี<br>
-            เลขบัตร: ${pVal(st.cid, '.............')} &nbsp;
-            โทร: ${pVal(st.phone, '..........')} &nbsp;
-            ที่อยู่: ${pVal(addrParts, '................................................')}<br>
-            นน.: ${pVal(st.weight, '....')} กก. &nbsp;
-            สส.: ${pVal(st.height, '....')} ซม. &nbsp;
-            รอบพุง: ${pVal(st.waist, '....')} ซม. &nbsp;
-            BMI: ${pVal(c.bmi, '....')}<br>
+            อายุ: ${pVal(st.age, '........')} ปี<br>
+            เลขบัตร: ${pVal(st.cid, '............................')} &nbsp;
+            โทร: ${pVal(st.phone, '........................')}<br>
+            ที่อยู่: ${pVal(addrParts, '................................................................................................')}<br>
+            นน.: ${pVal(st.weight, '..........')} กก. &nbsp;
+            สส.: ${pVal(st.height, '..........')} ซม. &nbsp;
+            รอบพุง: ${pVal(st.waist, '..........')} ซม. &nbsp;
+            BMI: ${pVal(c.bmi, '..........')}<br>
             สังคม: ${pCheck(st.social_living === 'อยู่คนเดียว หรือ ไม่มีคนดูแลเมื่อเจ็บป่วย', 'อยู่คนเดียว/ไม่มีผู้ดูแล')}
             ${pCheck(st.social_housing === 'ไม่มีที่อยู่อาศัย หรือมีที่อยู่อาศัยแต่ไม่ปลอดภัยต่อชีวิตและสุขภาพ', 'ที่อยู่ไม่ปลอดภัย')}
             ${pCheck(st.social_income === 'ไม่เพียงพอ', 'รายได้ไม่เพียงพอ')}
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>1. โรคเบาหวาน</span><span class="p-badge">${escapeHtml(c.dm_result || 'ปกติ / เสี่ยง / สงสัย')}</span></div>
+          <div style="font-size:8.7pt;line-height:1.65;">
+            ${pCheck(st.dm_fasting_type === 'งดอาหารก่อนตรวจ 8 ชั่วโมงขึ้นไป', 'งดอาหาร ≥ 8 ชม.')}
+            ${pCheck(st.dm_fasting_type === 'หลังรับประทานอาหาร', 'หลังอาหาร')} ${pVal(st.dm_hours, '........')} ชม. &nbsp;
+            DTX ${pVal(st.dm_dtx, '..............')} mg% &nbsp;
+            ${pCheck(st.dm_treated, 'รักษาเดิม รพ.')} ${pVal(st.dm_hosp, '........................')} ปี ${pVal(st.dm_year, '..........')}
+          </div>
+        </div>
+
+        <div class="p-box">
+          <div class="p-title"><span>2. โรคความดันโลหิตสูง</span><span class="p-badge">${escapeHtml(c.ht_result || 'ปกติ / ผิดปกติ')}</span></div>
+          <div style="font-size:8.7pt;line-height:1.65;">
+            ครั้งที่ 1: ${pVal(st.sbp1, '........')}/${pVal(st.dbp1, '........')} &nbsp;
+            ครั้งที่ 2: ${pVal(st.sbp2, '........')}/${pVal(st.dbp2, '........')} &nbsp;
+            เฉลี่ย: ${pVal(c.ht_avg, '......../........')} มม.ปรอท &nbsp;
+            ${pCheck(st.ht_treated, 'รักษาเดิม รพ.')} ${pVal(st.ht_hosp, '........................')} ปี ${pVal(st.ht_year, '..........')}
           </div>
         </div>
 
@@ -2273,17 +2287,17 @@
 
         <div class="p-box">
           <div class="p-title"><span>10. คัดกรองภาวะหกล้ม : Timed Up and Go Test (TUGT)</span><span class="p-badge">${escapeHtml(c.tugt_result || 'ปกติ / เสี่ยงหกล้ม')}</span></div>
-          <div style="font-size:8.6pt;line-height:1.45;">
-            จับเวลาได้ ${pVal(st.tugt_min, '....')} นาที ${pVal(st.tugt_sec, '....')} วินาที &nbsp;&nbsp;
-            ${pCheck(st.tugt_status === '< 30 วินาที', '< 30 วินาที')}
-            ${pCheck(st.tugt_status === '≥ 30 วินาที', '≥ 30 วินาที (เสี่ยงหกล้ม)')}
+          <div style="font-size:8.6pt;line-height:1.6;">
+            จับเวลาได้ ${pVal(st.tugt_min, '........')} นาที ${pVal(st.tugt_sec, '........')} วินาที &nbsp;&nbsp;
+            ${pCheck(st.tugt_status === '< 12 วินาที', '< 12 วินาที')}
+            ${pCheck(st.tugt_status === '≥ 12 วินาที', '≥ 12 วินาที (เสี่ยงหกล้ม)')}
             ${pCheck(st.tugt_status === 'เดินไม่ได้', 'เดินไม่ได้')}
           </div>
         </div>
 
         <div class="p-box" style="border-color:#0f766e;">
           <div class="p-title"><span>สรุปความผิดปกติ / รายการส่งต่อ</span></div>
-          <div style="min-height:30px;font-size:8.5pt;">${summaryHtml}</div>
+          <div style="min-height:42px;font-size:8.5pt;">${summaryHtml}</div>
         </div>
       `;
 

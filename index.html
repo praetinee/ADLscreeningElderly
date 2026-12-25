@@ -60,6 +60,10 @@
       size: A5 portrait;
       margin: 7mm;
     }
+    @page a4landscape {
+      size: A4 landscape;
+      margin: 6mm;
+    }
     @media print {
       html, body {
         background: #ffffff !important;
@@ -122,6 +126,24 @@
         page-break-before: always;
         break-before: page;
       }
+      /* โหมดพิมพ์ A4 แนวนอน แบ่งครึ่ง A5 ซ้าย-ขวา จบในหน้าเดียว */
+      #printArea.a4-2up {
+        page: a4landscape;
+      }
+      .p-a4-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6mm;
+        align-items: start;
+        width: 100%;
+      }
+      .p-a4-left {
+        border-right: 1px dashed #94a3b8;
+        padding-right: 5mm;
+      }
+      .p-a4-right {
+        padding-left: 1mm;
+      }
     }
   </style>
 </head>
@@ -137,12 +159,18 @@
       <p class="text-teal-100 text-sm sm:text-base mt-1">ค้นหาดึงข้อมูล ประเมินผล และบันทึก/แก้ไขลง Google Sheets อัตโนมัติ</p>
 
       <!-- ปุ่มสั่งพิมพ์แบบคัดกรองขนาด A5 -->
-      <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center gap-2.5">
-        <button type="button" onclick="printScreeningForm('filled')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-brand-800 hover:bg-teal-50 active:scale-95 text-xs sm:text-sm font-bold shadow-sm transition">
-          <span>🖨️ พิมพ์แบบคัดกรอง (ข้อมูลนี้) A5</span>
+      <div class="mt-4 pt-3 border-t border-white/15 flex flex-wrap justify-center gap-2">
+        <button type="button" onclick="printScreeningForm('filled', 'a5')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white text-brand-800 hover:bg-teal-50 active:scale-95 text-xs sm:text-sm font-bold shadow-sm transition">
+          <span>🖨️ พิมพ์ A5 (ข้อมูลนี้)</span>
         </button>
-        <button type="button" onclick="printScreeningForm('blank')" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 active:scale-95 text-white text-xs sm:text-sm font-bold transition">
-          <span>📄 พิมพ์ฟอร์มเปล่า (A5)</span>
+        <button type="button" onclick="printScreeningForm('blank', 'a5')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 active:scale-95 text-white text-xs sm:text-sm font-bold transition">
+          <span>📄 ฟอร์มเปล่า A5</span>
+        </button>
+        <button type="button" onclick="printScreeningForm('filled', 'a4')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-300 text-slate-900 hover:bg-amber-200 active:scale-95 text-xs sm:text-sm font-bold shadow-sm transition">
+          <span>🖨️ A4 ซ้าย-ขวา (ข้อมูลนี้)</span>
+        </button>
+        <button type="button" onclick="printScreeningForm('blank', 'a4')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-200/50 active:scale-95 text-white text-xs sm:text-sm font-bold transition">
+          <span>📄 ฟอร์มเปล่า A4 ซ้าย-ขวา</span>
         </button>
       </div>
     </header>
@@ -2080,10 +2108,10 @@
         ? `<strong style="text-decoration:underline;text-underline-offset:2px;">${escapeHtml(text)}</strong>`
         : `<span style="color:#64748b;">${dots}</span>`;
     }
-
-    function printScreeningForm(mode) {
+    function printScreeningForm(mode, layout = 'a5') {
       updateAll();
       const isBlank = (mode === 'blank');
+      const isA4 = (layout === 'a4');
       const st = isBlank ? {} : collectRawState();
       const c = isBlank ? {} : computed;
 
@@ -2157,7 +2185,7 @@
         ? '<div style="border-bottom:1px dashed #94a3b8;height:18px;margin-bottom:6px;"></div><div style="border-bottom:1px dashed #94a3b8;height:18px;"></div>'
         : escapeHtml(c.referral_summary).replace(/ ; /g, '<br>• ');
 
-      const html = `
+      const page1Html = `
         <div class="p-box" style="border-color:#0f766e;">
           <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0f766e;padding-bottom:3px;margin-bottom:4px;">
             <strong style="font-size:10.5pt;color:#0f766e;">แบบคัดกรองผู้สูงอายุ อายุ 60 ปีขึ้นไป ${isBlank ? '(ฟอร์มเปล่า)' : ''}</strong>
@@ -2263,10 +2291,9 @@
             ${pCheck(st.knee_status === 'เสี่ยงต่อข้อเข่าเสื่อม (ส่งต่อประเมินที่ รพ.สต.)', 'ปวดเข่าทุกวัน - เสี่ยงข้อเข่าเสื่อม')}
           </div>
         </div>
+      `;
 
-        <!-- ขึ้นหน้าที่ 2: ข้อ 8-11 + สรุปผล -->
-        <div class="p-page-break"></div>
-
+      const page2Html = `
         <div class="p-box">
           <div class="p-title"><span>8. กิจวัตรประจำวัน (Barthel ADL)</span><span class="p-badge">${adlBadge}</span></div>
           <table class="p-table">
@@ -2310,7 +2337,14 @@
         </div>
       `;
 
-      document.getElementById('printArea').innerHTML = html;
+      const printArea = document.getElementById('printArea');
+      if (isA4) {
+        printArea.className = 'a4-2up';
+        printArea.innerHTML = `<div class="p-a4-grid"><div class="p-a4-left">${page1Html}</div><div class="p-a4-right">${page2Html}</div></div>`;
+      } else {
+        printArea.className = '';
+        printArea.innerHTML = `${page1Html}<div class="p-page-break"></div>${page2Html}`;
+      }
       setTimeout(() => window.print(), 120);
     }
 
